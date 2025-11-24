@@ -13,7 +13,7 @@ public abstract class FormatoValidator {
 
     public abstract void validate(FormatoSubmitDTO dto) throws ValidationException;
 
-    protected void checkNext(FormatoSubmitDTO dto) {
+    protected void checkNext(FormatoSubmitDTO dto) throws jakarta.validation.ValidationException {
         if (next != null) next.validate(dto);
     }
 }

@@ -50,6 +50,7 @@ public class Formato {
     @Column(nullable = false)
     private String titulo;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Modalidad modalidad;
 

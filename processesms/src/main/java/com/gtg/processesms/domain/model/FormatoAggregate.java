@@ -27,6 +27,7 @@ public class FormatoAggregate {
     private int maxIntentos;
     private String objetivosGenerales;
     private String objetivosEspecificos;
+    private String archivoFormatoPath;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 

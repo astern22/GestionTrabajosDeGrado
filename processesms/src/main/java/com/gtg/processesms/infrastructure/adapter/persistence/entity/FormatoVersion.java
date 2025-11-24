@@ -40,6 +40,7 @@ public class FormatoVersion {
     @Column(nullable = false)
     private String titulo;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Modalidad modalidad;
 

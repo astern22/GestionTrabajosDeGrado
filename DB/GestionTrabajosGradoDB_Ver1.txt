@@ -1,0 +1,56 @@
+-- Eliminar tablas
+DROP TABLE IF EXISTS gtg.evaluacion_coordinador CASCADE;
+DROP TABLE IF EXISTS gtg.formato_version CASCADE;
+DROP TABLE IF EXISTS gtg.formato CASCADE;
+DROP TABLE IF EXISTS gtg.usuario CASCADE;
+DROP TABLE IF EXISTS gtg.anteproyecto CASCADE;
+DROP TABLE IF EXISTS gtg.anteproyecto_evaluadores CASCADE;
+
+-- Limpiar tablas
+TRUNCATE TABLE gtg.anteproyecto_evaluadores RESTART IDENTITY CASCADE;
+TRUNCATE TABLE gtg.anteproyecto RESTART IDENTITY CASCADE;
+TRUNCATE TABLE gtg.evaluacion_coordinador RESTART IDENTITY CASCADE;
+TRUNCATE TABLE gtg.formato_version RESTART IDENTITY CASCADE;
+TRUNCATE TABLE gtg.formato RESTART IDENTITY CASCADE;
+TRUNCATE TABLE gtg.usuario RESTART IDENTITY CASCADE;
+
+-- Eliminar 
+DROP DATABASE IF EXISTS gtg_db;
+DROP SCHEMA IF EXISTS gtg CASCADE;
+DROP ROLE IF EXISTS gtg_admin;
+
+-- Rol dueño de la BD (solo para DDL, no para la app)
+CREATE ROLE gtg_admin LOGIN PASSWORD 'AdminPass2025!' CREATEDB;
+
+-- Base de datos
+CREATE DATABASE gtg_db OWNER gtg_admin;
+
+-- Esquema 
+CREATE SCHEMA IF NOT EXISTS gtg AUTHORIZATION gtg_admin;
+
+--Inserciones de prueba
+INSERT INTO gtg.usuario (id, nombres, apellidos, programa, rol, correo, contrasenia)
+VALUES ('550e8400-e29b-41d4-a716-446655440001','1', '0', 'IngenieriaDeSistemas', 'Estudiante', '1@', crypt('1', gen_salt('bf')));
+
+INSERT INTO gtg.usuario (id, nombres, apellidos, programa, rol, correo, contrasenia)
+VALUES ('550e8400-e29b-41d4-a716-446655440002', '2', '0', 'IngenieriaDeSistemas', 'Docente', '2@', crypt('2', gen_salt('bf')));
+
+INSERT INTO gtg.usuario (id, nombres, apellidos, programa, rol, correo, contrasenia)
+VALUES ('550e8400-e29b-41d4-a716-446655440003', '3', '0', 'IngenieriaDeSistemas', 'Coordinador', '3@', crypt('3', gen_salt('bf')));
+
+INSERT INTO gtg.usuario (id, nombres, apellidos, programa, rol, correo, contrasenia)
+VALUES ('550e8400-e29b-41d4-a716-446655440004', '4', '0', 'IngenieriaDeSistemas', 'JefeDepartamento', '4@', crypt('4', gen_salt('bf')));
+
+INSERT INTO gtg.usuario (id, nombres, apellidos, programa, rol, correo, contrasenia)
+VALUES ('550e8400-e29b-41d4-a716-446655440005', '5', '0', 'IngenieriaDeSistemas', 'Estudiante', '5@', crypt('5', gen_salt('bf')));
+
+INSERT INTO gtg.usuario (id, nombres, apellidos, programa, rol, correo, contrasenia)
+VALUES ('550e8400-e29b-41d4-a716-446655440006', '6', '0', 'IngenieriaDeSistemas', 'Docente', '6@', crypt('6', gen_salt('bf')));
+
+-- Select 
+SELECT * FROM gtg.usuario;
+SELECT * FROM gtg.formato;
+SELECT * FROM gtg.formato_version;
+SELECT * FROM gtg.evaluacion_coordinador;
+SELECT * FROM gtg.anteproyecto;
+SELECT * FROM gtg.anteproyecto_evaluadores;

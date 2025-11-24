@@ -20,7 +20,7 @@ public class FormatoController {
 
     @PostMapping("/submit")
     public ResponseEntity<FormatoResponseDTO> submitFormato(@Validated @RequestBody FormatoSubmitDTO dto) {
-        // TODO: aquí tu equipo de seguridad debe validar roles/permiso para quien envía (enviadoPorId)
+        // Agregar aquí lo de KeyClocack
         FormatoResponseDTO response = applicationService.submitFormato(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

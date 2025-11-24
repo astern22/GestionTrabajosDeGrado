@@ -7,6 +7,7 @@ import com.gtg.processesms.application.validator.*;
 import com.gtg.processesms.domain.exception.NotFoundException;
 import com.gtg.processesms.domain.model.FormatoAggregate;
 import com.gtg.processesms.domain.model.enums.DecisionCoordinador;
+import com.gtg.processesms.domain.model.enums.Modalidad;
 import com.gtg.processesms.domain.model.enums.Rol;
 import com.gtg.processesms.domain.port.out.FormatoRepositoryPort;
 import com.gtg.processesms.domain.port.out.NotificacionPort;
@@ -28,16 +29,22 @@ public class FormatoApplicationService {
     @Transactional
     public FormatoResponseDTO submitFormato(FormatoSubmitDTO dto) {
 
-        FormatoValidator validator = new EstudiantesSinFormatosEnRevisionValidator(formatoRepository, usuarioRepository)
-                .linkWith(new ModalidadValidator())
-                .linkWith(new CartaAceptacionValidator())
-                .linkWith(new ReenvioStateValidator(formatoRepository));
-        validator.validate(dto);
+//        FormatoValidator validator = new EstudiantesSinFormatosEnRevisionValidator(formatoRepository)
+//                .linkWith(new ModalidadValidator())
+//                .linkWith(new CartaAceptacionValidator())
+//                .linkWith(new ReenvioStateValidator(formatoRepository));
+//        validator.validate(dto);
+
+        FormatoValidator head = new ModalidadValidator();
+        head.linkWith(new CartaAceptacionValidator())
+                .linkWith(new ReenvioStateValidator(formatoRepository))
+                .linkWith(new EstudiantesSinFormatosEnRevisionValidator(formatoRepository));
+
+        head.validate(dto);
 
         FormatoAggregate aggregate;
         boolean esReenvio = dto.getFormatoId() != null;
         if (!esReenvio) {
-            // crear aggregate (solo valores esenciales; persistencia adapter mapeará)
             Usuario estudiante1 = usuarioRepository.findByCorreo(dto.getEstudianteCorreo1())
                     .orElseThrow(() -> new NotFoundException("Estudiante no encontrado con correo: " + dto.getEstudianteCorreo1()));
             Usuario docente = usuarioRepository.findById(dto.getDocenteId())
@@ -54,6 +61,7 @@ public class FormatoApplicationService {
                     .estado(DecisionCoordinador.En_Revision)
                     .objetivosEspecificos(dto.getObjetivosEspecificos())
                     .objetivosGenerales(dto.getObjetivosGenerales())
+                    .archivoFormatoPath(dto.getArchivoFormatoPath())
                     .intentos(1)
                     .maxIntentos(3)
                     .build();
@@ -78,37 +86,33 @@ public class FormatoApplicationService {
                     .maxIntentos(existing.getMaxIntentos())
                     .objetivosEspecificos(dto.getObjetivosEspecificos())
                     .objetivosGenerales(dto.getObjetivosGenerales())
+                    .archivoFormatoPath(dto.getArchivoFormatoPath())
                     .createdAt(existing.getCreatedAt())
                     .updatedAt(existing.getUpdatedAt())
                     .build();
             aggregate = existing;
         }
 
-        // 3) Persistir usando puerto (adapter hará mapeo a entidades JPA y creará FormatoVersion)
         FormatoAggregate saved = formatoRepository.save(aggregate);
 
-        // 4) Preparar evento de notificación y enviarlo (asimulado por Rabbit/Logger)
-        // Obtener emails: docente y coordinadores
-        Usuario docente = usuarioRepository.findById(saved.getDocenteId())
-                .orElseThrow(() -> new NotFoundException("Docente no encontrado con ID: " + saved.getDocenteId()));
-        List<String> coordinadoresEmail = usuarioRepository.findCorreosByRol(Rol.Coordinador);
-
-        NotificacionEventDTO evento = NotificacionEventDTO.builder()
-                .id(saved.getId())
-                .tipoEvento("FORMATO_SUBIDO")
-                .titulo(saved.getTitulo())
-                .docenteEmail(docente.getCorreo())
-                .coordinadoresEmail(coordinadoresEmail)
-                .build();
+//        Usuario docente = usuarioRepository.findById(saved.getDocenteId())
+//                .orElseThrow(() -> new NotFoundException("Docente no encontrado con ID: " + saved.getDocenteId()));
+//        List<String> coordinadoresEmail = usuarioRepository.findCorreosByRol(Rol.Coordinador);
+//
+//        NotificacionEventDTO evento = NotificacionEventDTO.builder()
+//                .id(saved.getId())
+//                .tipoEvento("FORMATO_SUBIDO")
+//                .titulo(saved.getTitulo())
+//                .docenteEmail(docente.getCorreo())
+//                .coordinadoresEmail(coordinadoresEmail)
+//                .build();
 
 //        notificacionPort.enviarEvento(evento);
 
-        // 5) Construir response DTO (versión mínima; adapter persiste versión y asigna ids)
-        // Para tener version/id del fichero, el adapter debe retornar aggregate con id y version -> en nuestro adapter devolveremos id del FormatoVersion guardado como id
         FormatoResponseDTO response = FormatoResponseDTO.builder()
                 .id(saved.getId())
-                .formatoId(saved.getId()) // si quieres distinguir formatoId vs version, ajustar adapter para retornar dos ids
-                .version(1) // adapter podría proveer real version, por simplicidad 1 o calcular
+                .formatoId(saved.getId())
+                .version(1)
                 .titulo(saved.getTitulo())
                 .modalidad(saved.getModalidad())
                 .director(saved.getDirector())

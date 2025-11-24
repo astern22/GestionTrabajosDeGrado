@@ -1,6 +1,7 @@
 package com.gtg.processesms.infrastructure.adapter.persistence.adapter;
 
 import com.gtg.processesms.domain.model.FormatoAggregate;
+import com.gtg.processesms.domain.model.enums.DecisionCoordinador;
 import com.gtg.processesms.domain.port.out.FormatoRepositoryPort;
 import com.gtg.processesms.infrastructure.adapter.persistence.entity.Formato;
 import com.gtg.processesms.infrastructure.adapter.persistence.entity.FormatoVersion;
@@ -26,7 +27,6 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
     @Override
     @Transactional
     public FormatoAggregate save(FormatoAggregate formatoAgg) {
-        // Si no tiene id -> crear Formato y FormatoVersion
         if (formatoAgg.getId() == null) {
             Formato formatoEntity = new Formato();
             Usuario estudiante1 = usuarioJpaRepository.findById(formatoAgg.getEstudiante1Id()).orElse(null);
@@ -60,8 +60,8 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
             version.setFechaPresentacion(formatoAgg.getFechaPresentacion());
             version.setObjetivosEspecificos(formatoAgg.getObjetivosEspecificos());
             version.setObjetivosGenerales(formatoAgg.getObjetivosGenerales());
-            version.setArchivoFormatoPath(""); // adapter no tiene path -> lo maneja DTO; puedes ajustar
-            version.setEnviadoPor(docente); // provisional
+            version.setArchivoFormatoPath(formatoAgg.getArchivoFormatoPath());
+            version.setEnviadoPor(docente);
             version.setFechaSubida(OffsetDateTime.now());
             FormatoVersion savedVersion = formatoVersionJpaRepository.save(version);
 
@@ -81,6 +81,7 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
                     .maxIntentos(savedFormato.getMaxIntentos())
                     .objetivosEspecificos(savedVersion.getObjetivosEspecificos())
                     .objetivosGenerales(savedVersion.getObjetivosGenerales())
+                    .archivoFormatoPath(savedVersion.getArchivoFormatoPath())
                     .createdAt(savedFormato.getCreatedAt())
                     .updatedAt(savedFormato.getUpdatedAt())
                     .build();
@@ -111,7 +112,7 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
             version.setFechaPresentacion(formatoAgg.getFechaPresentacion());
             version.setObjetivosEspecificos(formatoAgg.getObjetivosEspecificos());
             version.setObjetivosGenerales(formatoAgg.getObjetivosGenerales());
-            version.setArchivoFormatoPath("");
+            version.setArchivoFormatoPath(formatoAgg.getArchivoFormatoPath());
             version.setEnviadoPor(saved.getDocente());
             version.setFechaSubida(OffsetDateTime.now());
             FormatoVersion savedVersion = formatoVersionJpaRepository.save(version);
@@ -131,6 +132,7 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
                     .maxIntentos(saved.getMaxIntentos())
                     .objetivosEspecificos(savedVersion.getObjetivosEspecificos())
                     .objetivosGenerales(savedVersion.getObjetivosGenerales())
+                    .archivoFormatoPath(savedVersion.getArchivoFormatoPath())
                     .createdAt(saved.getCreatedAt())
                     .updatedAt(saved.getUpdatedAt())
                     .build();
@@ -159,6 +161,7 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
                     .maxIntentos(f.getMaxIntentos())
                     .objetivosGenerales(ultimaVersion != null ? ultimaVersion.getObjetivosGenerales() : null)
                     .objetivosEspecificos(ultimaVersion != null ? ultimaVersion.getObjetivosEspecificos() : null)
+                    .archivoFormatoPath(ultimaVersion.getArchivoFormatoPath())
                     .createdAt(f.getCreatedAt())
                     .updatedAt(f.getUpdatedAt())
                     .build();
@@ -172,8 +175,6 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
 
     @Override
     public boolean existsFormatoEnRevisionByEstudianteCorreo(String correo) {
-        return formatoJpaRepository.findAll().stream()
-                .anyMatch(f -> (f.getEstudiante1() != null && correo.equals(f.getEstudiante1().getCorreo()) && f.getEstado() != null && f.getEstado().name().equals("En_Revision"))
-                        || (f.getEstudiante2() != null && correo.equals(f.getEstudiante2().getCorreo()) && f.getEstado() != null && f.getEstado().name().equals("En_Revision")));
+        return formatoJpaRepository.existsFormatoEnRevisionByEstudianteCorreo(correo, DecisionCoordinador.En_Revision);
     }
 }

@@ -27,7 +27,7 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
     @Override
     @Transactional
     public FormatoAggregate save(FormatoAggregate formatoAgg) {
-        if (formatoAgg.getId() == null) {
+        if (formatoAgg.getFormatoId() == null) {
             Formato formatoEntity = new Formato();
             Usuario estudiante1 = usuarioJpaRepository.findById(formatoAgg.getEstudiante1Id()).orElse(null);
             Usuario estudiante2 = formatoAgg.getEstudiante2Id() != null ? usuarioJpaRepository.findById(formatoAgg.getEstudiante2Id()).orElse(null) : null;
@@ -67,7 +67,8 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
 
             // devolver aggregate con id = id de version para compatibilidad con el uso anterior (puedes ajustar)
             return FormatoAggregate.builder()
-                    .id(savedVersion.getId())
+                    .formatoId(savedFormato.getId())
+                    .formatoVersionId(savedVersion.getId())
                     .estudiante1Id(savedFormato.getEstudiante1() != null ? savedFormato.getEstudiante1().getId() : null)
                     .estudiante2Id(savedFormato.getEstudiante2() != null ? savedFormato.getEstudiante2().getId() : null)
                     .docenteId(savedFormato.getDocente() != null ? savedFormato.getDocente().getId() : null)
@@ -87,8 +88,8 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
                     .build();
         } else {
             // Reenvío: buscar Formato original por id de Formato (aquí asumimos que formatoAgg.id es el id de Formato)
-            Optional<Formato> formatoOpt = formatoJpaRepository.findById(formatoAgg.getId());
-            if (formatoOpt.isEmpty()) throw new IllegalArgumentException("Formato no encontrado con ID: " + formatoAgg.getId());
+            Optional<Formato> formatoOpt = formatoJpaRepository.findById(formatoAgg.getFormatoId());
+            if (formatoOpt.isEmpty()) throw new IllegalArgumentException("Formato no encontrado con ID: " + formatoAgg.getFormatoId());
             Formato formato = formatoOpt.get();
             formato.setIntentos(formatoAgg.getIntentos());
             formato.setEstado(formatoAgg.getEstado());
@@ -118,7 +119,8 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
             FormatoVersion savedVersion = formatoVersionJpaRepository.save(version);
 
             return FormatoAggregate.builder()
-                    .id(savedVersion.getId())
+                    .formatoId(saved.getId())
+                    .formatoVersionId(savedVersion.getId())
                     .estudiante1Id(saved.getEstudiante1() != null ? saved.getEstudiante1().getId() : null)
                     .estudiante2Id(saved.getEstudiante2() != null ? saved.getEstudiante2().getId() : null)
                     .docenteId(saved.getDocente() != null ? saved.getDocente().getId() : null)
@@ -147,7 +149,8 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
                     .orElse(null);
 
             return FormatoAggregate.builder()
-                    .id(f.getId())
+                    .formatoId(f.getId())
+                    .formatoVersionId(ultimaVersion.getId())
                     .estudiante1Id(f.getEstudiante1() != null ? f.getEstudiante1().getId() : null)
                     .estudiante2Id(f.getEstudiante2() != null ? f.getEstudiante2().getId() : null)
                     .docenteId(f.getDocente() != null ? f.getDocente().getId() : null)
@@ -175,6 +178,11 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
 
     @Override
     public boolean existsFormatoEnRevisionByEstudianteCorreo(String correo) {
-        return formatoJpaRepository.existsFormatoEnRevisionByEstudianteCorreo(correo, DecisionCoordinador.En_Revision);
+        return formatoJpaRepository.existsFormatoEstadoByEstudianteCorreo(correo, DecisionCoordinador.En_Revision);
+    }
+
+    @Override
+    public boolean existsFormatoCorreccionesByEstudianteCorreo(String correo) {
+        return formatoJpaRepository.existsFormatoEstadoByEstudianteCorreo(correo, DecisionCoordinador.Correcciones);
     }
 }

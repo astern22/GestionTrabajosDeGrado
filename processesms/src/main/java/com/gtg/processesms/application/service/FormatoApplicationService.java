@@ -7,7 +7,6 @@ import com.gtg.processesms.application.validator.*;
 import com.gtg.processesms.domain.exception.NotFoundException;
 import com.gtg.processesms.domain.model.FormatoAggregate;
 import com.gtg.processesms.domain.model.enums.DecisionCoordinador;
-import com.gtg.processesms.domain.model.enums.Modalidad;
 import com.gtg.processesms.domain.model.enums.Rol;
 import com.gtg.processesms.domain.port.out.FormatoRepositoryPort;
 import com.gtg.processesms.domain.port.out.NotificacionPort;
@@ -24,21 +23,14 @@ import java.util.List;
 public class FormatoApplicationService {
     private final FormatoRepositoryPort formatoRepository;
     private final UsuarioRepositoryPort usuarioRepository;
-//    private final NotificacionPort notificacionPort;
+    private final NotificacionPort notificacionPort;
 
     @Transactional
     public FormatoResponseDTO submitFormato(FormatoSubmitDTO dto) {
-
-//        FormatoValidator validator = new EstudiantesSinFormatosEnRevisionValidator(formatoRepository)
-//                .linkWith(new ModalidadValidator())
-//                .linkWith(new CartaAceptacionValidator())
-//                .linkWith(new ReenvioStateValidator(formatoRepository));
-//        validator.validate(dto);
-
         FormatoValidator head = new ModalidadValidator();
         head.linkWith(new CartaAceptacionValidator())
                 .linkWith(new ReenvioStateValidator(formatoRepository))
-                .linkWith(new EstudiantesSinFormatosEnRevisionValidator(formatoRepository));
+                .linkWith(new EstudiantesSinFormatosActivosValidator(formatoRepository));
 
         head.validate(dto);
 
@@ -72,7 +64,8 @@ public class FormatoApplicationService {
             existing.marcarReenvio();
             // actualizar campos relevantes
             existing = FormatoAggregate.builder()
-                    .id(existing.getId())
+                    .formatoId(existing.getFormatoId())
+                    .formatoVersionId(existing.getFormatoVersionId())
                     .estudiante1Id(existing.getEstudiante1Id())
                     .estudiante2Id(existing.getEstudiante2Id())
                     .docenteId(existing.getDocenteId())
@@ -95,23 +88,23 @@ public class FormatoApplicationService {
 
         FormatoAggregate saved = formatoRepository.save(aggregate);
 
-//        Usuario docente = usuarioRepository.findById(saved.getDocenteId())
-//                .orElseThrow(() -> new NotFoundException("Docente no encontrado con ID: " + saved.getDocenteId()));
-//        List<String> coordinadoresEmail = usuarioRepository.findCorreosByRol(Rol.Coordinador);
-//
-//        NotificacionEventDTO evento = NotificacionEventDTO.builder()
-//                .id(saved.getId())
-//                .tipoEvento("FORMATO_SUBIDO")
-//                .titulo(saved.getTitulo())
-//                .docenteEmail(docente.getCorreo())
-//                .coordinadoresEmail(coordinadoresEmail)
-//                .build();
+        Usuario docente = usuarioRepository.findById(saved.getDocenteId())
+                .orElseThrow(() -> new NotFoundException("Docente no encontrado con ID: " + saved.getDocenteId()));
+        List<String> coordinadoresEmail = usuarioRepository.findCorreosByRol(Rol.Coordinador);
 
-//        notificacionPort.enviarEvento(evento);
+        NotificacionEventDTO evento = NotificacionEventDTO.builder()
+                .id(saved.getFormatoId())
+                .tipoEvento("FORMATO_SUBIDO")
+                .titulo(saved.getTitulo())
+                .docenteEmail(docente.getCorreo())
+                .coordinadoresEmail(coordinadoresEmail)
+                .build();
+
+        notificacionPort.enviarEvento(evento);
 
         FormatoResponseDTO response = FormatoResponseDTO.builder()
-                .id(saved.getId())
-                .formatoId(saved.getId())
+                .id(saved.getFormatoVersionId())
+                .formatoId(saved.getFormatoId())
                 .version(1)
                 .titulo(saved.getTitulo())
                 .modalidad(saved.getModalidad())

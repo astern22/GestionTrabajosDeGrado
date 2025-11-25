@@ -1,4 +1,4 @@
-package com.gtg.processesms.application.validator;
+package com.gtg.processesms.application.validator.formato;
 
 import com.gtg.processesms.application.dto.FormatoSubmitDTO;
 import com.gtg.processesms.domain.exception.ValidationException;

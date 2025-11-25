@@ -10,11 +10,11 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class NotificacionProducer {
-//    private static final Logger logger = LoggerFactory.getLogger(NotificacionProducer.class);
-//    private final RabbitTemplate rabbitTemplate;
-//
-//    public void enviarEvento(NotificacionEventDTO evento) {
-//        logger.info("Publicando evento RabbitMQ: {}", evento);
-//        rabbitTemplate.convertAndSend(RabbitMQConfig.NOTIFICACION_QUEUE, evento);
-//    }
+    private static final Logger logger = LoggerFactory.getLogger(NotificacionProducer.class);
+    private final RabbitTemplate rabbitTemplate;
+
+    public void enviarEvento(NotificacionEventDTO evento) {
+        logger.info("Publicando evento RabbitMQ: {}", evento);
+        rabbitTemplate.convertAndSend(RabbitMQConfig.NOTIFICACION_QUEUE, evento);
+    }
 }

@@ -13,7 +13,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 public class FormatoAggregate {
-    private UUID id; // id del formato (aggregate root id)
+    private UUID formatoId;
+    private UUID formatoVersionId;
     private UUID estudiante1Id;
     private UUID estudiante2Id;
     private UUID docenteId;

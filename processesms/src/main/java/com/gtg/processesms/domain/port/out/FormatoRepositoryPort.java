@@ -11,4 +11,5 @@ public interface FormatoRepositoryPort {
     Optional<FormatoAggregate> findById(UUID id);
     int countVersionsByFormatoId(UUID formatoId);
     boolean existsFormatoEnRevisionByEstudianteCorreo(String correo);
+    boolean existsFormatoCorreccionesByEstudianteCorreo(String correo);
 }

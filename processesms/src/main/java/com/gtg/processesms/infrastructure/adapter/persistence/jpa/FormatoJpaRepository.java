@@ -20,6 +20,6 @@ public interface FormatoJpaRepository extends JpaRepository<Formato, UUID> {
             "LEFT JOIN f.estudiante2 e2 " +
             "WHERE (e1.correo = :correo OR e2.correo = :correo) " +
             "AND f.estado = :estado")
-    boolean existsFormatoEnRevisionByEstudianteCorreo(@Param("correo") String correo,
+    boolean existsFormatoEstadoByEstudianteCorreo(@Param("correo") String correo,
                                                       @Param("estado") DecisionCoordinador estado);
 }

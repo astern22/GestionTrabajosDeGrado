@@ -8,13 +8,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class NotificacionAdapter{
-//    public class NotificacionAdapter implements NotificacionPort {
-//    private final NotificacionProducer producer;
-//
-//    @Override
-//    public void enviarEvento(NotificacionEventDTO evento) {
-//        producer.enviarEvento(evento);
-//    }
+public class NotificacionAdapter implements NotificacionPort {
+    private final NotificacionProducer producer;
 
+    @Override
+    public void enviarEvento(NotificacionEventDTO evento) {
+        producer.enviarEvento(evento);
+    }
 }

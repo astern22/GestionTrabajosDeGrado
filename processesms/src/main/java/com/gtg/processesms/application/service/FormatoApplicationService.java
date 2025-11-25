@@ -3,7 +3,7 @@ package com.gtg.processesms.application.service;
 import com.gtg.processesms.application.dto.FormatoResponseDTO;
 import com.gtg.processesms.application.dto.FormatoSubmitDTO;
 import com.gtg.processesms.application.dto.NotificacionEventDTO;
-import com.gtg.processesms.application.validator.*;
+import com.gtg.processesms.application.validator.formato.*;
 import com.gtg.processesms.domain.exception.NotFoundException;
 import com.gtg.processesms.domain.model.FormatoAggregate;
 import com.gtg.processesms.domain.model.enums.DecisionCoordinador;

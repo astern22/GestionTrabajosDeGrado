@@ -1,4 +1,4 @@
-package com.gtg.processesms.application.validator;
+package com.gtg.processesms.application.validator.formato;
 
 import com.gtg.processesms.application.dto.FormatoSubmitDTO;
 import com.gtg.processesms.domain.exception.ValidationException;
@@ -12,7 +12,6 @@ public class EstudiantesSinFormatosActivosValidator extends FormatoValidator {
 
     @Override
     public void validate(FormatoSubmitDTO dto) {
-        System.out.println("pene");
         if (dto.getEstudianteCorreo1() != null && (formatoRepository.existsFormatoEnRevisionByEstudianteCorreo(dto.getEstudianteCorreo1())) || formatoRepository.existsFormatoCorreccionesByEstudianteCorreo(dto.getEstudianteCorreo1())) {
             throw new ValidationException("El estudiante 1 ya tiene un formato en revisión");
         }

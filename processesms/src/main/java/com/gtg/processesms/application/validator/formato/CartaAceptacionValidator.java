@@ -1,4 +1,4 @@
-package com.gtg.processesms.application.validator;
+package com.gtg.processesms.application.validator.formato;
 
 import com.gtg.processesms.application.dto.FormatoSubmitDTO;
 import com.gtg.processesms.domain.model.enums.Modalidad;
@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 public class CartaAceptacionValidator extends FormatoValidator {
     @Override
     public void validate(FormatoSubmitDTO dto) throws jakarta.validation.ValidationException {
-        System.out.println("CartaAceptacionValidator.validate");
         if (dto.getModalidad() == Modalidad.Practica_Profesional
                 && (dto.getCartaAceptacionPath() == null || dto.getCartaAceptacionPath().isBlank())) {
             throw new ValidationException("Carta de aceptación obligatoria para Práctica Profesional");

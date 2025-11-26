@@ -48,11 +48,6 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
     }
 
     @Override
-    public int countVersionsByFormatoId(UUID formatoId) {
-        return versionRepo.countByFormatoId(formatoId);
-    }
-
-    @Override
     public boolean existsFormatoEnRevisionByEstudianteCorreo(String correo) {
         return formatoRepo.existsFormatoEstadoByEstudianteCorreo(correo, DecisionCoordinador.En_Revision);
     }

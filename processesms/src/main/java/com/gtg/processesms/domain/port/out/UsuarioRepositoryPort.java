@@ -11,4 +11,6 @@ public interface UsuarioRepositoryPort {
     Optional<Usuario> findById(UUID id);
     Optional<Usuario> findByCorreo(String correo);
     List<String> findCorreosByRol(Rol rol);
+    List<Usuario> findAll();
+    List<Usuario> findAllById(List<UUID> ids);
 }

@@ -30,4 +30,10 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     public List<String> findCorreosByRol(Rol rol) {
         return usuarioJpaRepository.findCorreosByRol(rol);
     }
+
+    @Override
+    public List<Usuario> findAll() {return usuarioJpaRepository.findAll();}
+
+    @Override
+    public List<Usuario> findAllById(List<UUID> ids){return usuarioJpaRepository.findAllById(ids);}
 }

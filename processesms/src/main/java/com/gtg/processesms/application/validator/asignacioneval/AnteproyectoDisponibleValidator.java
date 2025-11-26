@@ -12,10 +12,11 @@ public class AnteproyectoDisponibleValidator extends AsignacionValidator {
     @Override
     public void validate(Object obj) {
         AsignarEvaluadoresSubmitDTO dto = (AsignarEvaluadoresSubmitDTO) obj;
+        System.out.println("Validando anteproyecto disponible");
         var anteOpt = anteproyectoRepository.findById(dto.getAnteproyectoId());
         if (anteOpt.isEmpty()) throw new ValidationException("Anteproyecto no encontrado id=" + dto.getAnteproyectoId());
         var ante = anteOpt.get();
-        // Solo asignar evaluadores si el anteproyecto está En_Revision
+
         if (!ante.getEstado().name().equalsIgnoreCase("En_Revision")) {
             throw new ValidationException("El anteproyecto no está disponible para asignación de evaluadores. Estado actual: " + (ante.getEstado() != null ? ante.getEstado().name() : "null"));
         }

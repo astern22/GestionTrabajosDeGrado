@@ -12,6 +12,7 @@ public class JefeDepartamentoValidator extends AsignacionValidator {
 
     @Override
     public void validate(Object obj) {
+        System.out.println("Validando jefe de departamento");
         AsignarEvaluadoresSubmitDTO dto = (AsignarEvaluadoresSubmitDTO) obj;
         var jefeOpt = usuarioRepository.findById(dto.getJefeDepartamentoId());
         if (jefeOpt.isEmpty()) throw new ValidationException("Jefe de departamento no encontrado id=" + dto.getJefeDepartamentoId());

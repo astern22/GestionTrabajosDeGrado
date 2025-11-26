@@ -27,11 +27,10 @@ public class AnteproyectoRepositoryAdapter implements AnteproyectoRepositoryPort
     @Override
     @Transactional
     public AnteproyectoAggregate save(AnteproyectoAggregate agg) {
-        // Crear o actualizar entidad
         Anteproyecto entity;
         if (agg.getId() == null) {
             entity = new Anteproyecto();
-            // formato
+
             Formato formato = formatoJpaRepository.findById(agg.getFormatoId())
                     .orElseThrow(() -> new IllegalArgumentException("Formato no encontrado id=" + agg.getFormatoId()));
             entity.setFormato(formato);
@@ -45,7 +44,7 @@ public class AnteproyectoRepositoryAdapter implements AnteproyectoRepositoryPort
                 Usuario jefe = usuarioJpaRepository.findById(agg.getJefeDepartamentoId()).orElse(null);
                 entity.setJefeDepartamento(jefe);
             }
-            // evaluadores si vienen
+
             if (agg.getEvaluadoresIds() != null && !agg.getEvaluadoresIds().isEmpty()) {
                 List<Usuario> evals = usuarioJpaRepository.findAllById(agg.getEvaluadoresIds());
                 entity.setEvaluadores(evals);
@@ -53,7 +52,7 @@ public class AnteproyectoRepositoryAdapter implements AnteproyectoRepositoryPort
             Anteproyecto saved = anteproyectoJpaRepository.save(entity);
             return mapToAggregate(saved);
         } else {
-            // update
+
             entity = anteproyectoJpaRepository.findById(agg.getId())
                     .orElseThrow(() -> new IllegalArgumentException("Anteproyecto no encontrado id=" + agg.getId()));
             entity.setArchivoPath(agg.getArchivoPath());

@@ -13,7 +13,6 @@ public class AnteproyectoExistenteValidator extends AnteproyectoValidator {
     public void validate(Object obj) {
         AnteproyectoSubmitDTO dto = (AnteproyectoSubmitDTO) obj;
         if (dto.getFormatoId() == null) {
-            checkNext(dto);
             return;
         }
         if (anteproyectoRepository.existsByFormatoId(dto.getFormatoId())) {

@@ -16,10 +16,11 @@ public class EvaluadoresProgramaValidator extends AsignacionValidator {
 
     @Override
     public void validate(Object obj) {
+        System.out.println("Validando docentes");
         AsignarEvaluadoresSubmitDTO dto = (AsignarEvaluadoresSubmitDTO) obj;
         List<Usuario> usuarios = usuarioRepository.findAllById(dto.getEvaluadoresIds());
         if (usuarios == null || usuarios.isEmpty()) throw new ValidationException("No se encontraron evaluadores para los ids proporcionados");
-        // Verificar que todos sean docentes
+
         boolean allDocentes = usuarios.stream().allMatch(u -> u.getRol() == Rol.Docente);
         if (!allDocentes) throw new ValidationException("Todos los evaluadores deben tener rol de Docente");
         checkNext(dto);

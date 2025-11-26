@@ -12,7 +12,6 @@ public class EstadoEvaluacionValidator extends EvaluacionValidator {
 
     @Override
     public void validate(EvaluacionSubmitDTO dto) {
-        System.out.println("Validando estado evaluacion");
         if (dto == null || dto.getFormatoId() == null) {
             throw new ValidationException("FormatoId es obligatorio para la evaluación");
         }
@@ -26,7 +25,6 @@ public class EstadoEvaluacionValidator extends EvaluacionValidator {
         if (formatoVersion.getEstadoLocal() != DecisionCoordinador.En_Revision) {
             throw new ValidationException("Solo se puede evaluar un formato cuando su estado es 'En_Revision'. Estado actual: " + formatoVersion.getEstadoLocal());
         }
-
         checkNext(dto);
     }
 }

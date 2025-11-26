@@ -35,12 +35,10 @@ public class AnteproyectoApplicationService {
 
     @Transactional
     public AnteproyectoResponseDTO submitAnteproyecto(AnteproyectoSubmitDTO dto) {
-        // 1) Validaciones (chain)
-        AnteproyectoValidator validator = new FormatoAceptadoValidator(formatoRepository)
-                .linkWith(new AnteproyectoExistenteValidator(anteproyectoRepository));
+        AnteproyectoValidator validator = new FormatoAceptadoValidator(formatoRepository);
+        validator.linkWith(new AnteproyectoExistenteValidator(anteproyectoRepository));
         validator.validate(dto);
 
-        // 2) Cargar formato y docente
         var formatoOpt = formatoRepository.findById(dto.getFormatoId());
         if (formatoOpt.isEmpty()) throw new NotFoundException("Formato no encontrado id=" + dto.getFormatoId());
         var formatoAgg = formatoOpt.get();
@@ -48,13 +46,11 @@ public class AnteproyectoApplicationService {
         Usuario docente = usuarioRepository.findById(dto.getDocenteId())
                 .orElseThrow(() -> new NotFoundException("Docente no encontrado id=" + dto.getDocenteId()));
 
-        // 3) buscar jefe de departamento (primer usuario con rol JefeDepartamento)
         Usuario jefe = usuarioRepository.findAll().stream()
                 .filter(u -> u.getRol().name().equalsIgnoreCase("JefeDepartamento"))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("No se encontró un jefe de departamento registrado"));
 
-        // 4) construir aggregate y persistir via puerto
         AnteproyectoAggregate agg = AnteproyectoAggregate.builder()
                 .formatoId(formatoAgg.getFormatoId())
                 .docenteId(docente.getId())
@@ -66,7 +62,6 @@ public class AnteproyectoApplicationService {
 
         AnteproyectoAggregate saved = anteproyectoRepository.save(agg);
 
-        // 5) notificación (docente + jefe)
         NotificacionEventDTO evento = NotificacionEventDTO.builder()
                 .tipoEvento("ANTEPROYECTO_SUBIDO")
                 .titulo(formatoAgg.getTitulo())
@@ -76,7 +71,6 @@ public class AnteproyectoApplicationService {
 
         notificacionPort.enviarEvento(evento);
 
-        // 6) respuesta
         return AnteproyectoResponseDTO.builder()
                 .id(saved.getId())
                 .formatoId(saved.getFormatoId())
@@ -90,30 +84,27 @@ public class AnteproyectoApplicationService {
 
     @Transactional
     public AsignarEvaluadoresResponseDTO asignarEvaluadores(AsignarEvaluadoresSubmitDTO dto) {
-        // Validadores: (1) jefe existe y es jefe, (2) anteproyecto existe y esté En_Revision, (3) evaluadores sean docentes
-        AsignacionValidator validator = new JefeDepartamentoValidator(usuarioRepository)
+        AsignacionValidator validator = new JefeDepartamentoValidator(usuarioRepository);
+
+        validator
                 .linkWith(new AnteproyectoDisponibleValidator(anteproyectoRepository))
                 .linkWith(new EvaluadoresProgramaValidator(usuarioRepository));
+
         validator.validate(dto);
 
-        // obtener anteproyecto
         var anteOpt = anteproyectoRepository.findById(dto.getAnteproyectoId());
         if (anteOpt.isEmpty()) throw new NotFoundException("Anteproyecto no encontrado id=" + dto.getAnteproyectoId());
         AnteproyectoAggregate ante = anteOpt.get();
 
-        // obtener evaluadores
         List<Usuario> evaluadores = usuarioRepository.findAllById(dto.getEvaluadoresIds());
         if (evaluadores == null || evaluadores.isEmpty())
             throw new ValidationException("No se encontraron evaluadores para los ids proporcionados");
 
         List<UUID> evalIds = evaluadores.stream().map(Usuario::getId).collect(Collectors.toList());
-        // aplicar asignación en el aggregate
         ante.asignarEvaluadores(evalIds);
 
         AnteproyectoAggregate saved = anteproyectoRepository.save(ante);
 
-        // No se envía notificación aquí (podemos hacerlo opcionalmente)
-        // Crear respuesta
         return AsignarEvaluadoresResponseDTO.builder()
                 .anteproyectoId(saved.getId())
                 .jefeDepartamentoId(saved.getJefeDepartamentoId())

@@ -14,7 +14,6 @@ public class MaxAttemptsAfterEvaluationValidator extends EvaluacionValidator {
 
     @Override
     public void validate(EvaluacionSubmitDTO dto) {
-        System.out.println("Validando máximo de intentos");
         if (dto == null || dto.getFormatoId() == null) {
             throw new ValidationException("FormatoId es obligatorio para la evaluación");
         }

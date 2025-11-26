@@ -30,6 +30,7 @@ public class FormatoApplicationService {
         FormatoValidator head = new ModalidadValidator();
         head.linkWith(new CartaAceptacionValidator())
                 .linkWith(new ReenvioStateValidator(formatoRepository))
+                .linkWith(new EstudianteTipoValidator(usuarioRepository))
                 .linkWith(new EstudiantesSinFormatosActivosValidator(formatoRepository));
 
         head.validate(dto);

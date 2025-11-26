@@ -11,7 +11,6 @@ import java.util.UUID;
 public interface FormatoRepositoryPort {
     FormatoAggregate save(FormatoAggregate formato);
     Optional<FormatoAggregate> findById(UUID id);
-    int countVersionsByFormatoId(UUID formatoId);
     boolean existsFormatoEnRevisionByEstudianteCorreo(String correo);
     boolean existsFormatoCorreccionesByEstudianteCorreo(String correo);
     List<String> findEstudiantesEmailsByFormatoId(UUID formatoId);

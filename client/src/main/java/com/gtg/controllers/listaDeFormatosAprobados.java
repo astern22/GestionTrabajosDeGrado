@@ -3,6 +3,7 @@ package com.gtg.controllers;
 import com.gtg.entities.FormatoResumen;
 import com.gtg.service.ReporteService;
 import com.gtg.utilities.AlertUtil;
+import com.gtg.utilities.SessionManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -17,6 +18,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 public class listaDeFormatosAprobados {
 
@@ -77,20 +79,31 @@ public class listaDeFormatosAprobados {
 
             cargarPDFController controller = loader.getController();
             controller.setTipoCarga("Anteproyecto");
+
             controller.setOnGuardar(filePath -> {
-                // Aquí se envía al backend
+
+                UUID docenteId = SessionManager.getInstance()
+                        .getUsuarioActual()
+                        .getId(); // 🟢 UUID REAL DEL USUARIO
+
                 boolean exito = reporteService.enviarAnteproyecto(
-                        formato.getId(),
-                        2, // 🔸 docenteId (puedes reemplazarlo por SessionManager.getInstance().getUsuarioActual().getId())
+                        formato.getId(),   // 🟢 UUID
+                        docenteId,         // 🟢 UUID
                         filePath
                 );
 
                 if (exito) {
-                    AlertUtil.mostrarAlerta("Éxito", "Anteproyecto enviado correctamente.",
-                            Alert.AlertType.INFORMATION);
+                    AlertUtil.mostrarAlerta(
+                            "Éxito",
+                            "Anteproyecto enviado correctamente.",
+                            Alert.AlertType.INFORMATION
+                    );
                 } else {
-                    AlertUtil.mostrarAlerta("Error", "No se pudo enviar el anteproyecto.",
-                            Alert.AlertType.ERROR);
+                    AlertUtil.mostrarAlerta(
+                            "Error",
+                            "No se pudo enviar el anteproyecto.",
+                            Alert.AlertType.ERROR
+                    );
                 }
             });
 
@@ -103,10 +116,14 @@ public class listaDeFormatosAprobados {
 
         } catch (IOException e) {
             e.printStackTrace();
-            AlertUtil.mostrarAlerta("Error", "No se pudo abrir la vista para subir el Anteproyecto.",
-                    Alert.AlertType.ERROR);
+            AlertUtil.mostrarAlerta(
+                    "Error",
+                    "No se pudo abrir la vista para subir el Anteproyecto.",
+                    Alert.AlertType.ERROR
+            );
         }
     }
+
 
     @FXML
     void EventSalir(ActionEvent event) {

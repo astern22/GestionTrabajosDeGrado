@@ -2,9 +2,11 @@ package com.gtg.entities;
 
 import lombok.Data;
 
+import java.util.UUID;
+
 @Data
 public class DocenteResumen {
-    private Long id;
+    private UUID id;
     private String nombre;
     private String correo;
 

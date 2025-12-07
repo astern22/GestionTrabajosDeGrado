@@ -10,7 +10,7 @@
         <module name="client" />
         <module name="access" />
       </profile>
-      <profile name="Annotation profile for notificationms" enabled="true">
+      <profile name="Annotation profile for reportsms" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -19,8 +19,8 @@
         </processorPath>
         <module name="api-gateway" />
         <module name="processesms" />
-        <module name="notificationms" />
         <module name="reportsms" />
+        <module name="notificationms" />
       </profile>
     </annotationProcessing>
   </component>

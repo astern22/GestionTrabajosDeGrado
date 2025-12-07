@@ -17,6 +17,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 public class listaDeEstadosDocenteController {
 
@@ -76,7 +77,8 @@ public class listaDeEstadosDocenteController {
 
     private void cargarReportes() {
         try {
-            long usuarioId = SessionManager.getInstance().getUsuarioActual().getId();
+            UUID usuarioId = SessionManager.getInstance().getUsuarioActual().getId();
+
             List<FormatoResumen> formatos = reporteService.obtenerReportesPorUsuario(usuarioId);
 
             ObservableList<FormatoResumen> data = FXCollections.observableArrayList(formatos);
@@ -99,6 +101,7 @@ public class listaDeEstadosDocenteController {
             );
         }
     }
+
 
     @FXML
     void EventSalir(ActionEvent event) {

@@ -2,6 +2,9 @@ package com.gtg.accessms.access.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.GenericGenerator;
+
+import java.util.UUID;
 
 @Entity
 @Table(name = "usuario", schema = "gtg")
@@ -10,9 +13,12 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class Usuario {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(generator = "UUID")
+    @GenericGenerator(name = "UUID", strategy = "org.hibernate.id.UUIDGenerator")
+    @Column(columnDefinition = "uuid", updatable = false, nullable = false)
+    private UUID id;
 
     @Column(nullable = false)
     private String nombres;
@@ -24,11 +30,11 @@ public class Usuario {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Programa programa;
+    private Programa programa;  // Enum tipo STRING
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Rol rol;
+    private Rol rol;  // Enum tipo STRING
 
     @Column(unique = true, nullable = false)
     private String correo;

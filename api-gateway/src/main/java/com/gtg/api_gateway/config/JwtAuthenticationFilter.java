@@ -27,67 +27,69 @@ public class JwtAuthenticationFilter implements WebFilter {
 
         String path = exchange.getRequest().getURI().getPath();
 
-        // ===========================
-        // 🔓 RUTAS PÚBLICAS
-        // ===========================
+        // ======================================================
+        // 🔓 RUTAS COMPLETAMENTE PÚBLICAS
+        // ======================================================
         if (path.equals("/api/access/token") ||
-                path.equals("/api/access/register")) {
+                path.equals("/api/access/register") ||
+                path.startsWith("/processes/") ||
+                path.startsWith("/reportes/")) {
 
-            System.out.println("🟡 Ruta pública permitida: " + path);
+            // System.out.println("🟡 Ruta pública permitida: " + path);
             return chain.filter(exchange);
         }
 
-        // ===========================
-        // 🔐 RUTAS PROTEGIDAS
-        // ===========================
-        String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        // ======================================================
+        // 🔐 SOLO PROTEGER /api/access/**
+        // ======================================================
+        if (path.startsWith("/api/access/")) {
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            System.out.println("⛔ No se proporcionó token");
-            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-            return exchange.getResponse().setComplete();
+            String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                System.out.println("⛔ No se proporcionó token");
+                exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+                return exchange.getResponse().setComplete();
+            }
+
+            String token = authHeader.substring(7);
+
+            try {
+                PublicKey publicKey = getPublicKey();
+
+                Claims claims = Jwts.parserBuilder()
+                        .setSigningKey(publicKey)
+                        .build()
+                        .parseClaimsJws(token)
+                        .getBody();
+
+                String email = claims.get("preferred_username", String.class);
+
+                System.out.println("🟢 TOKEN VALIDADO CORRECTAMENTE");
+                System.out.println("📧 Correo del usuario: " + email);
+                System.out.println("Issuer: " + claims.getIssuer());
+                System.out.println("Roles: " + claims.get("realm_access"));
+
+                // Agregar el correo al header
+                ServerWebExchange mutatedExchange = exchange.mutate()
+                        .request(builder -> builder.headers(h -> h.set("X-User-Email", email)))
+                        .build();
+
+                return chain.filter(mutatedExchange);
+
+            } catch (Exception e) {
+                System.out.println("⛔ ERROR VALIDANDO TOKEN: " + e.getMessage());
+                exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+                return exchange.getResponse().setComplete();
+            }
         }
 
-        String token = authHeader.substring(7);
-
-        try {
-            PublicKey publicKey = getPublicKey();
-
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(publicKey)
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-
-            // ===========================
-            // 📧 EXTRAER CORREO DEL TOKEN
-            // ===========================
-            String email = claims.get("preferred_username", String.class);
-
-            System.out.println("🟢 TOKEN VALIDADO CORRECTAMENTE");
-            System.out.println("📧 Correo del usuario: " + email);
-            System.out.println("Issuer: " + claims.getIssuer());
-            System.out.println("Roles: " + claims.get("realm_access"));
-
-            // ===========================
-            // 👉 ENVIAR EMAIL A ACCESS
-            // ===========================
-            ServerWebExchange mutatedExchange = exchange.mutate()
-                    .request(builder -> builder.headers(h -> h.set("X-User-Email", email)))
-                    .build();
-
-            return chain.filter(mutatedExchange);
-
-        } catch (Exception e) {
-            System.out.println("⛔ ERROR VALIDANDO TOKEN: " + e.getMessage());
-            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
-            return exchange.getResponse().setComplete();
-        }
+        // ======================================================
+        // 🔓 CUALQUIER OTRA RUTA ES PÚBLICA
+        // ======================================================
+        return chain.filter(exchange);
     }
 
-    // ============================================================
-    // 🗝 CONVERTIR LLAVE PÚBLICA PEM A OBJETO PublicKey
-    // ============================================================
     private PublicKey getPublicKey() throws Exception {
         String publicKeyClean = publicKeyPem
                 .replace("-----BEGIN PUBLIC KEY-----", "")

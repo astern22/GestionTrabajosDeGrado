@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class ReporteService {
 
@@ -34,9 +35,8 @@ public class ReporteService {
         formato.setFecha(obj.optString("fechaPresentacion"));
         formato.setDirector(obj.optString("docenteNombre"));
         formato.setObservaciones(obj.optString("observacionesEstudiante"));
-        formato.setModalidad(obj.optString("modalidad")); // 👈 Evita null en cbxModalidad
+        formato.setModalidad(obj.optString("modalidad"));
 
-        // Opcionales según JSON
         formato.setCoDirector(obj.optString("coDirector"));
         formato.setObjetivosGenerales(obj.optString("objetivosGenerales"));
         formato.setObjetivosEspecificos(obj.optString("objetivosEspecificos"));
@@ -55,7 +55,7 @@ public class ReporteService {
     /**
      * Obtiene los formatos asociados a un usuario específico (docente/estudiante)
      */
-    public List<FormatoResumen> obtenerReportesPorUsuario(long usuarioId) {
+    public List<FormatoResumen> obtenerReportesPorUsuario(UUID usuarioId) {
         List<FormatoResumen> lista = new ArrayList<>();
 
         try {
@@ -68,27 +68,23 @@ public class ReporteService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             System.out.println("📡 [GET] " + url);
-            System.out.println("📦 Código de respuesta: " + response.statusCode());
+            System.out.println("📦 Código: " + response.statusCode());
 
-            if (response.statusCode() != 200) {
-                System.err.println("❌ Error al obtener reportes del usuario. Código: " + response.statusCode());
-                return lista;
+            if (response.statusCode() != 200) return lista;
+
+            JSONArray arr = new JSONArray(response.body());
+            for (int i = 0; i < arr.length(); i++) {
+                lista.add(mapearFormato(arr.getJSONObject(i)));
             }
 
-            JSONArray jsonArray = new JSONArray(response.body());
-            for (int i = 0; i < jsonArray.length(); i++) {
-                lista.add(mapearFormato(jsonArray.getJSONObject(i)));
-            }
-
-            System.out.println("✅ " + lista.size() + " formatos obtenidos para el usuario " + usuarioId);
             return lista;
 
-        } catch (IOException | InterruptedException e) {
+        } catch (Exception e) {
             e.printStackTrace();
-            System.err.println("❌ Error al obtener reportes del usuario: " + e.getMessage());
             return lista;
         }
     }
+
 
     /**
      * Obtiene todos los formatos (uso del coordinador)
@@ -169,7 +165,7 @@ public class ReporteService {
     /**
      * Envía la evaluación del coordinador (decisión y comentarios)
      */
-    public boolean evaluarFormato(long formatoId, long coordinadorId, String decision, String comentarios) {
+    public boolean evaluarFormato(long formatoId, UUID coordinadorId, String decision, String comentarios) {
         String url = "http://localhost:8082/processes/formato/evaluar";
 
         try {
@@ -203,7 +199,7 @@ public class ReporteService {
     /**
      * Envía una corrección de un formato existente (docente corrige y reenvía)
      */
-    public boolean enviarCorreccionFormato(FormatoResumen formato, long docenteId, long enviadoPorId) {
+    public boolean enviarCorreccionFormato(FormatoResumen formato, UUID docenteId, UUID enviadoPorId) {
         String url = "http://localhost:8081/processes/formato/submit";
 
         try {
@@ -212,16 +208,16 @@ public class ReporteService {
             json.put("docenteId", docenteId);
             json.put("enviadoPorId", enviadoPorId);
             json.put("estudianteCorreo1", formato.getEstudiante1Correo());
-            json.put("estudianteCorreo2", formato.getEstudiante2Correo() != null ? formato.getEstudiante2Correo() : JSONObject.NULL);
+            json.put("estudianteCorreo2", formato.getEstudiante2Correo());
             json.put("titulo", formato.getTitulo());
             json.put("modalidad", formato.getModalidad());
             json.put("director", formato.getDirector());
             json.put("coDirector", formato.getCoDirector());
-            json.put("fechaPresentacion", formato.getFecha() != null ? formato.getFecha() : JSONObject.NULL);
+            json.put("fechaPresentacion", formato.getFecha());
             json.put("objetivosGenerales", formato.getObjetivosGenerales());
             json.put("objetivosEspecificos", formato.getObjetivosEspecificos());
             json.put("archivoFormatoPath", formato.getArchivoFormatoPath());
-            json.put("cartaAceptacionPath", formato.getCartaAceptacion() != null ? formato.getCartaAceptacion() : JSONObject.NULL);
+            json.put("cartaAceptacionPath", formato.getCartaAceptacion());
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
@@ -232,18 +228,16 @@ public class ReporteService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             System.out.println("📤 POST " + url);
-            System.out.println("➡️ Enviado: " + json);
-            System.out.println("📦 Respuesta: " + response.statusCode());
-            System.out.println("🧾 Cuerpo: " + response.body());
+            System.out.println(json);
 
             return response.statusCode() == 200 || response.statusCode() == 201;
 
         } catch (Exception e) {
             e.printStackTrace();
-            System.err.println("❌ Error al enviar corrección del formato: " + e.getMessage());
             return false;
         }
     }
+
     /**
      * Obtiene los formatos que están en corrección (docente puede editarlos)
      */
@@ -472,38 +466,67 @@ public class ReporteService {
         }
     }
 
-    public boolean asignarEvaluadores(long anteproyectoId, long jefeDeptoId, long eval1, long eval2) {
+    public boolean asignarEvaluadores(long anteproyectoId, UUID jefeDeptoId, long eval1, long eval2) {
         String url = "http://localhost:8082/processes/anteproyecto/asignar";
+
         try {
-            JSONObject json = new JSONObject();
+            // =======================
+            // Construcción del JSON
+            // =======================
             JSONArray evaluadores = new JSONArray();
             evaluadores.put(eval1);
             evaluadores.put(eval2);
 
+            JSONObject json = new JSONObject();
             json.put("anteproyectoId", anteproyectoId);
             json.put("jefeDepartamentoId", jefeDeptoId);
             json.put("evaluadoresIds", evaluadores);
 
+            // =======================
+            // Construcción del request
+            // =======================
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.toString()))
                     .build();
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            System.out.println("📤 POST " + url);
-            System.out.println("➡️ Enviado: " + json);
-            System.out.println("📦 Código: " + response.statusCode());
-            System.out.println("🧾 Respuesta: " + response.body());
+            // =======================
+            // DEBUG DEL REQUEST
+            // =======================
+            System.out.println("\n================ ASIGNAR EVALUADORES ================");
+            System.out.println("📤 POST  -> " + url);
+            System.out.println("➡️ JSON enviado:");
+            System.out.println(json.toString(4)); // indentado bonito
+            System.out.println("=====================================================\n");
 
+            // =======================
+            // Enviar request
+            // =======================
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            // =======================
+            // DEBUG DEL RESPONSE
+            // =======================
+            System.out.println("📦 Código de respuesta: " + response.statusCode());
+            System.out.println("🧾 Respuesta del servidor:");
+            System.out.println(response.body());
+            System.out.println("=====================================================\n");
+
+            // =======================
+            // Validación final
+            // =======================
             return response.statusCode() == 200 || response.statusCode() == 201;
 
         } catch (Exception e) {
+            System.err.println("❌ Error al asignar evaluadores:");
             e.printStackTrace();
-            System.err.println("❌ Error al asignar evaluadores: " + e.getMessage());
             return false;
         }
     }
+
+
+
 
 
 }

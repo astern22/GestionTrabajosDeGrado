@@ -16,6 +16,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public class editarFormatoController {
 
@@ -99,10 +100,15 @@ public class editarFormatoController {
             formatoSeleccionado.setObjetivosEspecificos(objetivosEspecificos);
             formatoSeleccionado.setArchivoFormatoPath(archivoFormatoPath);
 
-            long docenteId = SessionManager.getInstance().getUsuarioActual().getId();
-            long enviadoPorId = docenteId; // En este caso, el mismo usuario envía la corrección
 
-            boolean exito = reporteService.enviarCorreccionFormato(formatoSeleccionado, docenteId, enviadoPorId);
+            UUID docenteId = SessionManager.getInstance().getUsuarioActual().getId();
+            UUID enviadoPorId = docenteId; // mismo usuario
+
+            boolean exito = reporteService.enviarCorreccionFormato(
+                    formatoSeleccionado,
+                    docenteId,
+                    enviadoPorId
+            );
 
             if (exito) {
                 AlertUtil.mostrarAlerta("Éxito", "Corrección enviada correctamente al coordinador.", Alert.AlertType.INFORMATION);
@@ -116,6 +122,7 @@ public class editarFormatoController {
             AlertUtil.mostrarAlerta("Error", "Error al enviar la corrección:\n" + e.getMessage(), Alert.AlertType.ERROR);
         }
     }
+
 
     /** 🔙 Volver al menú principal */
     private void volverAlMenu() {

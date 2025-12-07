@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Optional;
+import java.util.UUID;
 
 public class UsuarioRepository implements IUsuarioRepository {
 
@@ -21,7 +22,9 @@ public class UsuarioRepository implements IUsuarioRepository {
         try {
             System.out.println("Hilo actual: " + Thread.currentThread().getName());
 
-            // -------- 1. Solicitar token a Keycloak --------
+            // ============================================================
+            // 1. Solicitar token
+            // ============================================================
             JSONObject jsonLogin = new JSONObject();
             jsonLogin.put("correo", correo);
             jsonLogin.put("contrasenia", contrasenia);
@@ -42,21 +45,19 @@ public class UsuarioRepository implements IUsuarioRepository {
             JSONObject tokenJson = new JSONObject(responseToken.body());
             String token = tokenJson.getString("access_token");
 
+            System.out.println("TOKEN DE SESIÓN = " + token);
+
 
             // ============================================================
-            // 2. Obtener información del usuario
+            // 2. Obtener información del usuario DESDE ACCESS
             // ============================================================
 
-            JSONObject jsonInfo = new JSONObject();
-            jsonInfo.put("correo", correo);
-
+            // ⚠️ Ya NO enviamos JSON — solo el token.
             HttpRequest requestInfo = HttpRequest.newBuilder()
                     .uri(URI.create(BASE_URL + "/user_info"))
-                    .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + token)   // <-- CLAVE
-                    .POST(HttpRequest.BodyPublishers.ofString(jsonInfo.toString()))
+                    .header("Authorization", "Bearer " + token)
+                    .POST(HttpRequest.BodyPublishers.noBody())     // <--- CAMBIO IMPORTANTE
                     .build();
-
 
             // -------- LOG COMPLETO DEL REQUEST --------
             System.out.println("\n🔍 DEBUG REQUEST /user_info");
@@ -64,7 +65,7 @@ public class UsuarioRepository implements IUsuarioRepository {
             System.out.println("Método: POST");
             System.out.println("Headers enviados:");
             requestInfo.headers().map().forEach((k, v) -> System.out.println("  " + k + ": " + v));
-            System.out.println("Body enviado: " + jsonInfo);
+            System.out.println("Body enviado: (sin body)");
             System.out.println("=========================================\n");
 
 
@@ -76,22 +77,25 @@ public class UsuarioRepository implements IUsuarioRepository {
             System.out.println("Body: " + responseInfo.body());
             System.out.println("----------------------------------------\n");
 
-            // Si no es 200, reporta error
+
             if (responseInfo.statusCode() != 200) {
                 System.err.println("❌ Error al obtener información del usuario: " + responseInfo.body());
                 return Optional.empty();
             }
 
-            System.out.println("TOKEN DE SESIÓN: " + token);
-
+            // ============================================================
+            // 3. Construir objeto Usuario con el UUID REAL
+            // ============================================================
             JSONObject userJson = new JSONObject(responseInfo.body());
 
             Usuario usuario = new Usuario();
+            usuario.setId(UUID.fromString(userJson.getString("id")));
             usuario.setNombres(userJson.getString("nombres"));
             usuario.setApellidos(userJson.getString("apellidos"));
             usuario.setCorreo(userJson.getString("correo"));
             usuario.setRol(userJson.getString("rol"));
             usuario.setPrograma(userJson.getString("programa"));
+            usuario.setToken(token);  // opcionalmente guardar token
 
             return Optional.of(usuario);
 
@@ -100,6 +104,7 @@ public class UsuarioRepository implements IUsuarioRepository {
             return Optional.empty();
         }
     }
+
 
     @Override
     public Optional<Usuario> registrar(Usuario usuario) {

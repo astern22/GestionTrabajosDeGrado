@@ -67,6 +67,7 @@ public class AccessController {
                 var usuario = usuarioOpt.get();
 
                 var userInfo = Map.of(
+                        "id", usuario.getId(),
                         "nombres", usuario.getNombres(),
                         "apellidos", usuario.getApellidos(),
                         "correo", usuario.getCorreo(),
@@ -85,4 +86,5 @@ public class AccessController {
                     .body(Map.of("error", "Error en ACCESS: " + e.getMessage()));
         }
     }
+
 }

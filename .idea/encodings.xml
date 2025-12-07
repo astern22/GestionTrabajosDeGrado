@@ -3,6 +3,8 @@
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/acces/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/client/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/notificationms/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/processesms/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/reportsms/src/main/java" charset="UTF-8" />

@@ -22,7 +22,6 @@ public class SecurityConfig {
     @Value("${jwt.public-key}")
     private String publicKeyPem;
 
-    // ✅ Bean obligatorio para validar tokens RS256 de Keycloak
     @Bean
     public ReactiveJwtDecoder jwtDecoder() throws Exception {
         String clean = publicKeyPem
@@ -39,31 +38,25 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+    public SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
 
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
 
-                        // 🟡 Rutas públicas
-                        .pathMatchers("/api/access/token", "/api/access/register")
-                        .permitAll()
+                        // Rutas públicas
+                        .pathMatchers(
+                                "/api/access/token",
+                                "/api/access/register",
+                                "/processes/**",
+                                "/reportes/**"
+                        ).permitAll()
 
-                        // 🟢 Rutas protegidas por roles
-                        .pathMatchers("/reportes/**").authenticated()
-                        .pathMatchers("/processes/**").authenticated()
-                        .pathMatchers("/api/access/user_info").authenticated()
-
-                        // cualquier otra ruta requiere token válido
-                        .anyExchange().authenticated()
+                        // Rutas protegidas (acceso)
+                        .pathMatchers("/api/access/**").authenticated()
+                        .anyExchange().permitAll()
                 )
-
-
-                .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwt -> {
-
-                        })
-                )
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))
                 .build();
     }
 }

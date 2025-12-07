@@ -4,11 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.UUID;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Usuario {
-    private Long id;
+
+    private UUID id;
     private String nombres;
     private String apellidos;
     private String celular;

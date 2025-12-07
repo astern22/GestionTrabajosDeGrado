@@ -13,6 +13,8 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
+import java.util.UUID;
+
 public class corregirFormatoController {
 
     @FXML private Button btnCorregir;
@@ -56,7 +58,7 @@ public class corregirFormatoController {
         }
 
         long formatoId = formatoSeleccionado.getId();
-        long coordinadorId = SessionManager.getInstance().getUsuarioActual().getId();
+        UUID coordinadorId = SessionManager.getInstance().getUsuarioActual().getId();
 
         boolean exito = reporteService.evaluarFormato(formatoId, coordinadorId, decision, comentarios);
 

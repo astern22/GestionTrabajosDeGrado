@@ -57,7 +57,7 @@ public class corregirFormatoController {
             return;
         }
 
-        long formatoId = formatoSeleccionado.getId();
+        UUID formatoId = formatoSeleccionado.getId();
         UUID coordinadorId = SessionManager.getInstance().getUsuarioActual().getId();
 
         boolean exito = reporteService.evaluarFormato(formatoId, coordinadorId, decision, comentarios);

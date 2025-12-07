@@ -2,9 +2,11 @@ package com.gtg.entities;
 
 import lombok.Data;
 
+import java.util.UUID;
+
 @Data
 public class FormatoResumen {
-    private Long id;
+    private UUID id;
 
     // Información principal del formato
     private String titulo;
@@ -17,11 +19,11 @@ public class FormatoResumen {
     private String coDirector;
 
     // Datos de los estudiantes
-    private Long idEstudiante1;
+    private UUID idEstudiante1;
     private String estudiante1Nombre;
     private String estudiante1Correo;
 
-    private Long idEstudiante2;
+    private UUID idEstudiante2;
     private String estudiante2Nombre;
     private String estudiante2Correo;
 

@@ -4,12 +4,12 @@
   <component name="MavenProjectsManager">
     <option name="originalFiles">
       <list>
-        <option value="$PROJECT_DIR$/acces/pom.xml" />
         <option value="$PROJECT_DIR$/reportsms/pom.xml" />
         <option value="$PROJECT_DIR$/api-gateway/pom.xml" />
         <option value="$PROJECT_DIR$/processesms/pom.xml" />
         <option value="$PROJECT_DIR$/notificationms/pom.xml" />
         <option value="$PROJECT_DIR$/client/pom.xml" />
+        <option value="$PROJECT_DIR$/acces/pom.xml" />
       </list>
     </option>
   </component>

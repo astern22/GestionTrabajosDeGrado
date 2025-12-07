@@ -29,7 +29,7 @@ public class ReporteService {
     private FormatoResumen mapearFormato(JSONObject obj) {
         FormatoResumen formato = new FormatoResumen();
 
-        formato.setId(obj.optLong("id"));
+        formato.setId(UUID.fromString(obj.optString("id")));
         formato.setTitulo(obj.optString("titulo"));
         formato.setEstado(obj.optString("estado"));
         formato.setFecha(obj.optString("fechaPresentacion"));
@@ -165,7 +165,7 @@ public class ReporteService {
     /**
      * Envía la evaluación del coordinador (decisión y comentarios)
      */
-    public boolean evaluarFormato(long formatoId, UUID coordinadorId, String decision, String comentarios) {
+    public boolean evaluarFormato(UUID formatoId, UUID coordinadorId, String decision, String comentarios) {
         String url = "http://localhost:8082/processes/formato/evaluar";
 
         try {
@@ -267,7 +267,7 @@ public class ReporteService {
                 JSONObject obj = jsonArray.getJSONObject(i);
 
                 FormatoResumen formato = new FormatoResumen();
-                formato.setId(obj.optLong("id"));
+                formato.setId(UUID.fromString(obj.optString("id")));
                 formato.setTitulo(obj.optString("titulo"));
                 formato.setModalidad(obj.optString("modalidad"));
                 formato.setEstado(obj.optString("estado"));
@@ -319,7 +319,7 @@ public class ReporteService {
                 JSONObject obj = jsonArray.getJSONObject(i);
 
                 FormatoResumen formato = new FormatoResumen();
-                formato.setId(obj.optLong("id"));
+                formato.setId(UUID.fromString(obj.optString("id")));
                 formato.setTitulo(obj.optString("titulo"));
                 formato.setModalidad(obj.optString("modalidad"));
                 formato.setEstado(obj.optString("estado"));
@@ -346,7 +346,7 @@ public class ReporteService {
     /**
      * Envía un nuevo anteproyecto asociado a un formato aprobado.
      */
-    public boolean enviarAnteproyecto(long formatoId, long docenteId, String archivoPath) {
+    public boolean enviarAnteproyecto(UUID formatoId, UUID docenteId, String archivoPath) {
         String url = "http://localhost:8082/processes/anteproyecto/submit";
 
         try {
@@ -402,19 +402,26 @@ public class ReporteService {
                 JSONObject obj = jsonArray.getJSONObject(i);
 
                 AnteproyectoResumen ante = new AnteproyectoResumen();
-                ante.setId(obj.optLong("id"));
-                ante.setIdFormato(obj.optLong("idFormato"));
+                ante.setId(UUID.fromString(obj.optString("id")));
+                ante.setIdFormato(UUID.fromString(obj.optString("idFormato")));
                 ante.setFormatoTitulo(obj.optString("formatoTitulo"));
                 ante.setArchivoPath(obj.optString("archivoPath"));
                 ante.setFechaSubida(obj.optString("fechaSubida"));
                 ante.setEstado(obj.optString("estado"));
-                ante.setIdDocente(obj.optLong("idDocente"));
+                ante.setIdDocente(UUID.fromString(obj.optString("idDocente")));
                 ante.setDocenteNombre(obj.optString("docenteNombre"));
                 ante.setDocenteCorreo(obj.optString("docenteCorreo"));
-                ante.setIdEstudiante1(obj.optLong("idEstudiante1"));
+                ante.setIdEstudiante1(UUID.fromString(obj.optString("idEstudiante1")));
                 ante.setEstudiante1Nombre(obj.optString("estudiante1Nombre"));
                 ante.setEstudiante1Correo(obj.optString("estudiante1Correo"));
-                ante.setIdEstudiante2(obj.isNull("idEstudiante2") ? null : obj.optLong("idEstudiante2"));
+
+                // 🔥 CORREGIDO AQUÍ
+                ante.setIdEstudiante2(
+                        obj.isNull("idEstudiante2")
+                                ? null
+                                : UUID.fromString(obj.optString("idEstudiante2"))
+                );
+
                 ante.setEstudiante2Nombre(obj.optString("estudiante2Nombre", null));
                 ante.setEstudiante2Correo(obj.optString("estudiante2Correo", null));
 
@@ -430,6 +437,7 @@ public class ReporteService {
             return lista;
         }
     }
+
     public List<DocenteResumen> obtenerDocentesDeSistemas() {
         List<DocenteResumen> lista = new ArrayList<>();
         String url = "http://localhost:8084/reportes/docentes/sistemas";
@@ -452,7 +460,7 @@ public class ReporteService {
             for (int i = 0; i < jsonArray.length(); i++) {
                 JSONObject obj = jsonArray.getJSONObject(i);
                 DocenteResumen d = new DocenteResumen();
-                d.setId(obj.optLong("id"));
+                d.setId(UUID.fromString(obj.optString("id")));
                 d.setNombre(obj.optString("nombres") + " " + obj.optString("apellidos"));
                 d.setCorreo(obj.optString("correo"));
                 lista.add(d);
@@ -466,7 +474,7 @@ public class ReporteService {
         }
     }
 
-    public boolean asignarEvaluadores(long anteproyectoId, UUID jefeDeptoId, long eval1, long eval2) {
+    public boolean asignarEvaluadores(UUID anteproyectoId, UUID jefeDeptoId, UUID eval1, UUID eval2) {
         String url = "http://localhost:8082/processes/anteproyecto/asignar";
 
         try {

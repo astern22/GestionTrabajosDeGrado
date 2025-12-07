@@ -21,12 +21,12 @@ public class EstudiantesSinFormatosActivosValidator extends FormatoValidator {
                 (formatoRepository.existsFormatoEnRevisionByEstudianteCorreo(dto.getEstudianteCorreo1())
                         || formatoRepository.existsFormatoCorreccionesByEstudianteCorreo(dto.getEstudianteCorreo1()))) {
 
-            throw new ValidationException("El estudiante "+ dto.getEstudianteCorreo1() +" ya tiene un formato en revisión");
+            throw new ValidationException("El estudiante "+ dto.getEstudianteCorreo1() +" ya tiene un formato activo");
         }
 
         // estudiante2 (si existe)
         if (dto.getEstudianteCorreo2() != null && (formatoRepository.existsFormatoEnRevisionByEstudianteCorreo(dto.getEstudianteCorreo2())) || formatoRepository.existsFormatoCorreccionesByEstudianteCorreo(dto.getEstudianteCorreo2())) {
-            throw new ValidationException("El estudiante"+ dto.getEstudianteCorreo2() +" ya tiene un formato en revisión");
+            throw new ValidationException("El estudiante"+ dto.getEstudianteCorreo2() +" ya tiene un formato activo");
         }
         checkNext(dto);
     }

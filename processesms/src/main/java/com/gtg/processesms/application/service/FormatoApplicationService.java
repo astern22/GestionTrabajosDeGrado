@@ -28,11 +28,11 @@ public class FormatoApplicationService {
     @Transactional
     public FormatoResponseDTO submitFormato(FormatoSubmitDTO dto) {
         FormatoValidator head = new ModalidadValidator();
-        head.linkWith(new CartaAceptacionValidator())
-                .linkWith(new ReenvioStateValidator(formatoRepository))
-                .linkWith(new EstudianteTipoValidator(usuarioRepository))
-                .linkWith(new EstudiantesSinFormatosActivosValidator(formatoRepository));
 
+        head.linkWith(new CartaAceptacionValidator())
+                .linkWith(new EstudianteTipoValidator(usuarioRepository))
+                .linkWith(new EstudiantesSinFormatosActivosValidator(formatoRepository))
+                .linkWith(new ReenvioStateValidator(formatoRepository));
         head.validate(dto);
 
         FormatoAggregate aggregate;

@@ -27,8 +27,10 @@ public class EvaluacionApplicationService {
 
     @Transactional
     public EvaluacionResponseDTO evaluateFormato(EvaluacionSubmitDTO dto) {
-        EvaluacionValidator validator = new MaxAttemptsAfterEvaluationValidator(formatoRepositoryPort, formatoVersionRepositoryPort)
-                .linkWith(new EstadoEvaluacionValidator(formatoVersionRepositoryPort));
+//        EvaluacionValidator validator = new MaxAttemptsAfterEvaluationValidator(formatoRepositoryPort, formatoVersionRepositoryPort)
+//                .linkWith(new EstadoEvaluacionValidator(formatoVersionRepositoryPort));
+        EvaluacionValidator validator = new EstadoEvaluacionValidator(formatoVersionRepositoryPort)
+                .linkWith(new MaxAttemptsAfterEvaluationValidator(formatoRepositoryPort, formatoVersionRepositoryPort));
         validator.validate(dto);
 
         var formatoAggOpt = formatoRepositoryPort.findById(dto.getFormatoId());

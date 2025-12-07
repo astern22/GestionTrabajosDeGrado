@@ -4,10 +4,7 @@ import com.gtg.processesms.application.dto.*;
 import com.gtg.processesms.application.validator.anteproyecto.AnteproyectoExistenteValidator;
 import com.gtg.processesms.application.validator.anteproyecto.AnteproyectoValidator;
 import com.gtg.processesms.application.validator.anteproyecto.FormatoAceptadoValidator;
-import com.gtg.processesms.application.validator.asignacioneval.AnteproyectoDisponibleValidator;
-import com.gtg.processesms.application.validator.asignacioneval.AsignacionValidator;
-import com.gtg.processesms.application.validator.asignacioneval.EvaluadoresProgramaValidator;
-import com.gtg.processesms.application.validator.asignacioneval.JefeDepartamentoValidator;
+import com.gtg.processesms.application.validator.asignacioneval.*;
 import com.gtg.processesms.domain.exception.NotFoundException;
 import com.gtg.processesms.domain.exception.ValidationException;
 import com.gtg.processesms.domain.model.AnteproyectoAggregate;
@@ -85,11 +82,11 @@ public class AnteproyectoApplicationService {
     @Transactional
     public AsignarEvaluadoresResponseDTO asignarEvaluadores(AsignarEvaluadoresSubmitDTO dto) {
         AsignacionValidator validator = new JefeDepartamentoValidator(usuarioRepository);
-
         validator
                 .linkWith(new AnteproyectoDisponibleValidator(anteproyectoRepository))
-                .linkWith(new EvaluadoresProgramaValidator(usuarioRepository));
-
+                .linkWith(new EvaluadoresProgramaValidator(usuarioRepository))
+                .linkWith(new EvaluadoresObligatoriosValidator())
+                .linkWith(new EvaluadoresRepetidosValidator());
         validator.validate(dto);
 
         var anteOpt = anteproyectoRepository.findById(dto.getAnteproyectoId());

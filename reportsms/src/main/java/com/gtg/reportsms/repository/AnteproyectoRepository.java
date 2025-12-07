@@ -1,0 +1,20 @@
+package com.gtg.reportsms.repository;
+
+import com.gtg.reportsms.entity.Anteproyecto;
+import com.gtg.reportsms.entity.enums.EstadoAnteproyecto;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface AnteproyectoRepository extends JpaRepository<Anteproyecto, UUID> {
+    @Query("SELECT a FROM AnteProyecto a " +
+            "WHERE a.docente.id = :usuarioId " +
+            "OR a.formato.estudiante1.id = :usuarioId " +
+            "OR a.formato.estudiante2.id = :usuarioId")
+    List<Anteproyecto> findByUsuarioId(@Param("usuarioId") UUID usuarioId);
+
+    List<Anteproyecto> findByEstado(EstadoAnteproyecto estado);
+}

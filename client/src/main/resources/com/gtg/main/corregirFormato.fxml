@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox maxHeight="700.0" maxWidth="1000.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gtg.controllers.corregirFormatoController">
+   <children>
+      <Pane prefHeight="701.0" prefWidth="1000.0">
+         <children>
+            <ImageView fitHeight="712.0" fitWidth="1264.0" layoutX="-248.0" layoutY="-4.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../../../../../../../../../../../../../Downloads/Laboratorio-software-II-master/GestionTrabajoGradoFx/src/main/resources/images/loged2.jpg" />
+               </image>
+            </ImageView>
+            <Pane fx:id="pnDatos1" layoutX="23.0" layoutY="68.0" onMouseClicked="#handleClickPane" prefHeight="607.0" prefWidth="960.0" style="-fx-background-color: white; -fx-background-radius: 15; -fx-border-color: gray; -fx-background-radius: 20; -fx-border-color: #DDDDDD; -fx-border-width: 1; -fx-border-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 20, 0.3, 4, 4);">
+               <children>
+                  <TextArea fx:id="txtCorrecciones" layoutX="18.0" layoutY="136.0" prefHeight="402.0" prefWidth="921.0" promptText="ingrese aquí sus correcciones" />
+                  <ComboBox fx:id="cbxEstado" layoutX="634.0" layoutY="60.0" prefHeight="51.0" prefWidth="304.0" promptText="Estado Actual" style="-fx-background-radius: 20;" />
+                  <Label fx:id="lblNombre" layoutX="18.0" layoutY="21.0" prefHeight="22.0" prefWidth="289.0" text="Corregir Formato">
+                     <font>
+                        <Font name="Yu Gothic Regular" size="19.0" />
+                     </font>
+                  </Label>
+                  <Button fx:id="btnCorregir" layoutX="817.0" layoutY="551.0" onAction="#Guardar" prefHeight="42.0" prefWidth="122.0" style="-fx-background-color: #004179; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 5, 0, 2, 2); -fx-cursor: hand;" text="Guardar" textFill="WHITE">
+                     <font>
+                        <Font size="17.0" />
+                     </font>
+                  </Button>
+                  <Label fx:id="lblTitulo" layoutX="18.0" layoutY="49.0" prefHeight="22.0" prefWidth="289.0" text="...">
+                     <font>
+                        <Font name="Yu Gothic Regular" size="19.0" />
+                     </font>
+                  </Label>
+                  <Label fx:id="lblID" layoutX="190.0" layoutY="75.0" prefHeight="22.0" prefWidth="289.0" text="aaaa">
+                     <font>
+                        <Font name="Yu Gothic Regular" size="13.0" />
+                     </font>
+                  </Label>
+                  <Label fx:id="lblNombres" layoutX="190.0" layoutY="100.0" prefHeight="22.0" prefWidth="289.0" text="aaaa">
+                     <font>
+                        <Font name="Yu Gothic Regular" size="13.0" />
+                     </font>
+                  </Label>
+                  <Label fx:id="lblID1" layoutX="18.0" layoutY="75.0" prefHeight="22.0" prefWidth="88.0" text="ID: ">
+                     <font>
+                        <Font name="Yu Gothic Regular" size="13.0" />
+                     </font>
+                  </Label>
+                  <Label fx:id="lblID11" layoutX="18.0" layoutY="100.0" prefHeight="22.0" prefWidth="122.0" text="Nombre(s):">
+                     <font>
+                        <Font name="Yu Gothic Regular" size="13.0" />
+                     </font>
+                  </Label>
+               </children>
+            </Pane>
+            <Button fx:id="btnExit" layoutX="14.0" layoutY="14.0" minHeight="30.0" minWidth="30.0" onAction="#EventSalir" prefHeight="34.0" prefWidth="36.0" style="-fx-background-color: lightgray; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 5, 0, 2, 2); -fx-cursor: hand;" textFill="WHITE">
+               <font>
+                  <Font size="23.0" />
+               </font>
+               <graphic>
+                  <ImageView fitHeight="24.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../../../../../../../../../../../../../../Downloads/Laboratorio-software-II-master/GestionTrabajoGradoFx/src/main/resources/images/6367676.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
+         </children>
+      </Pane>
+   </children>
+</VBox>

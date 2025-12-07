@@ -1,0 +1,40 @@
+server:
+  port: 8081
+  max-http-request-header-size: 32768
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: processes-microservice
+              uri: http://localhost:8082
+              predicates:
+                - Path=/processes/**
+
+            - id: access-microservice
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/access/**
+
+            - id: reports-microservice
+              uri: http://localhost:8084
+              predicates:
+                - Path=/reportes/**
+
+
+jwt:
+  public-key: |
+    -----BEGIN PUBLIC KEY-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq/JsaWn1UDZrfvHOqL4e
+    inrN2j0Wu8MIAjtlXwWWyrp2S0BbTLhbhygnTSYL28lgGx4pRMWUHWnKmRm/oC6A
+    s6aNeJg0eEGYlGpD8vZC/J6IMlQ9uI1T9oYhMru18dfSXql2Xb+8YUsDtzp/FaM4
+    Ra5CPJN+2r9szc55uWAfuoxxOJVkHuWMCPOm0ZHcRO4qkTkspRlqTNdXj2GazQLd
+    oOpuGl6shj1/swjNsXn3to9AJigxhyZ1NBpRCXZKk7o3NBW5uG7LiI8M2YMKg5qa
+    PC+ofQwUDewPR6hp2yGyNmJB+sM02n7f8zp81XG0kwb2fjs5gdRVQHzWWL+KvlDn
+    5wIDAQAB
+    -----END PUBLIC KEY-----

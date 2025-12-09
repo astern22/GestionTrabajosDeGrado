@@ -31,4 +31,12 @@ public interface AnteproyectoRepository extends JpaRepository<Anteproyecto, UUID
             @Param("estado") EstadoAnteproyecto estado,
             @Param("programa") Programa programa
     );
+
+    @Query("""
+                SELECT a
+                FROM Anteproyecto a
+                WHERE 
+                    a.formato.estudiante1.programa = :programa
+            """)
+    List<Anteproyecto> findByProgramaJefe(@Param("programa") Programa programa);
 }

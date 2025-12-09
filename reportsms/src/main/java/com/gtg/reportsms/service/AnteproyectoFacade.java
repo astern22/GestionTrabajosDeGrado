@@ -69,4 +69,17 @@ public class AnteproyectoFacade {
                 .map(builder::build)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<AnteproyectoReporteDTO> obtenerPorProgramaDeJefe(UUID jefeId) {
+        Usuario jefe = usuarioRepository.findById(jefeId)
+                .orElseThrow(() -> new RuntimeException("Jefe no encontrado"));
+
+        Programa programa = jefe.getPrograma();
+        List<Anteproyecto> lista = repository.findByProgramaJefe(programa);
+
+        return lista.stream()
+                .map(builder::build)
+                .toList();
+    }
 }

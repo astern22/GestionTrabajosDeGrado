@@ -34,8 +34,13 @@ public class AnteproyectoController {
     }
 
     @GetMapping("/revision/{jefeId}")
-    public ResponseEntity<List<AnteproyectoReporteDTO>> obtenerRevisionPorJefe(
-            @PathVariable UUID jefeId) {
+    public ResponseEntity<List<AnteproyectoReporteDTO>> obtenerRevisionPorJefe(@PathVariable UUID jefeId) {
         return ResponseEntity.ok(anteproyectoFacade.obtenerEnRevisionPorJefe(jefeId));
     }
+
+    @GetMapping("/todos/{jefeId}")
+    public ResponseEntity<List<AnteproyectoReporteDTO>> obtenerPorProgramaDeJefe(@PathVariable UUID jefeId) {
+        return ResponseEntity.ok(anteproyectoFacade.obtenerPorProgramaDeJefe(jefeId));
+    }
+
 }

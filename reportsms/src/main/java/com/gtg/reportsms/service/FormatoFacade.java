@@ -2,6 +2,8 @@ package com.gtg.reportsms.service;
 
 import com.gtg.reportsms.dto.FormatoReporteDTO;
 import com.gtg.reportsms.entity.Formato;
+import com.gtg.reportsms.entity.enums.DecisionCoordinador;
+import com.gtg.reportsms.entity.enums.EstadoAnteproyecto;
 import com.gtg.reportsms.repository.FormatoRepository;
 import com.gtg.reportsms.service.builder.FormatoReporteBuilder;
 import lombok.RequiredArgsConstructor;
@@ -61,18 +63,17 @@ public class FormatoFacade {
                 .toList();
     }
 
-    // Borrar
     @Transactional(readOnly = true)
-    public List<FormatoReporteDTO> obtenerFormatosEnCorreccionesPorUsuario(UUID usuarioId) {
-        return formatoRepository.findFormatosEnCorreccionesPorUsuario(usuarioId)
+    public List<FormatoReporteDTO> obtenerFormatosAprobadosSinEvaluadores() {
+        return formatoRepository.findFormatosAprobadosConAnteproyectoEnRevision()
                 .stream()
                 .map(builder::build)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<FormatoReporteDTO> obtenerFormatosEnRevisionPorUsuario(UUID usuarioId) {
-        return formatoRepository.findFormatosEnRevisionPorUsuario(usuarioId)
+    public List<FormatoReporteDTO> obtenerFormatosAprobadosSinAnteproyecto() {
+        return formatoRepository.findFormatosAprobadosSinAnteproyecto()
                 .stream()
                 .map(builder::build)
                 .toList();

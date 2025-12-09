@@ -39,7 +39,7 @@ public class listaDeAnteproyectos {
 
     private void cargarAnteproyectos() {
         try {
-            List<AnteproyectoResumen> anteproyectos = reporteService.obtenerTodosLosAnteproyectos();
+            List<AnteproyectoResumen> anteproyectos = reporteService.obtenerAnteproyectosRevision();
             ObservableList<AnteproyectoResumen> data = FXCollections.observableArrayList(anteproyectos);
             tbAnteproyectos.setItems(data);
 

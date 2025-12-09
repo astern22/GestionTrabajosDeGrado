@@ -12,6 +12,7 @@ public interface FormatoRepositoryPort {
     FormatoAggregate save(FormatoAggregate formato);
     Optional<FormatoAggregate> findById(UUID id);
     boolean existsFormatoEnRevisionByEstudianteCorreo(String correo);
+    boolean existsFormatoAprobadoByEstudianteCorreo(String correo);
     boolean existsFormatoCorreccionesByEstudianteCorreo(String correo);
     List<String> findEstudiantesEmailsByFormatoId(UUID formatoId);
     void updateEstadoFormato(UUID formatoId, DecisionCoordinador nuevoEstado);

@@ -3,6 +3,7 @@ package com.gtg.controllers;
 import com.gtg.entities.AnteproyectoResumen;
 import com.gtg.service.ReporteService;
 import com.gtg.utilities.AlertUtil;
+import com.gtg.utilities.SessionManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -24,6 +25,7 @@ public class listaDeAnteproyectos {
     @FXML private TableView<AnteproyectoResumen> tbAnteproyectos;
     @FXML private Pane pnDatos1;
 
+    private final SessionManager sesion = SessionManager.getInstance();
     private final ReporteService reporteService = new ReporteService();
 
     @FXML
@@ -39,7 +41,7 @@ public class listaDeAnteproyectos {
 
     private void cargarAnteproyectos() {
         try {
-            List<AnteproyectoResumen> anteproyectos = reporteService.obtenerAnteproyectosRevision();
+            List<AnteproyectoResumen> anteproyectos = reporteService.obtenerAnteproyectosRevision(sesion.getUsuarioActual().getId());
             ObservableList<AnteproyectoResumen> data = FXCollections.observableArrayList(anteproyectos);
             tbAnteproyectos.setItems(data);
 

@@ -17,9 +17,9 @@ import java.util.UUID;
 
 public class ReporteService {
 
-    // 🔹 Endpoints para los diferentes roles
+
     private static final String BASE_URL_USUARIO = "http://localhost:8081/reportes/formatos/";
-    private static final String BASE_URL_COORDINADOR = "http://localhost:8084/reportes/formatos";
+    private static final String BASE_URL_COORDINADOR = "http://localhost:8081/reportes/formatos";
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
@@ -129,7 +129,7 @@ public class ReporteService {
      */
     public List<FormatoResumen> obtenerFormatosEnRevision() {
         List<FormatoResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/formatos/revision";
+        String url = "http://localhost:8081/reportes/formatos/revision";
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -166,7 +166,7 @@ public class ReporteService {
      * Envía la evaluación del coordinador (decisión y comentarios)
      */
     public boolean evaluarFormato(UUID formatoId, UUID coordinadorId, String decision, String comentarios) {
-        String url = "http://localhost:8082/processes/formato/evaluar";
+        String url = "http://localhost:8081/processes/formato/evaluar";
 
         try {
             JSONObject json = new JSONObject();
@@ -268,7 +268,7 @@ public class ReporteService {
      */
     public List<FormatoResumen> obtenerFormatosEnCorreccion() {
         List<FormatoResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/formatos/correcciones";
+        String url = "http://localhost:8081/reportes/formatos/correcciones";
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -321,7 +321,7 @@ public class ReporteService {
 
     public List<FormatoResumen> obtenerFormatosAprobados() {
         List<FormatoResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/formatos/aprobados/sinanteproyecto";
+        String url = "http://localhost:8081/reportes/formatos/aprobados/sinanteproyecto";
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -374,7 +374,7 @@ public class ReporteService {
      * Envía un nuevo anteproyecto asociado a un formato aprobado.
      */
     public boolean enviarAnteproyecto(UUID formatoId, UUID docenteId, String archivoPath) {
-        String url = "http://localhost:8082/processes/anteproyecto/submit";
+        String url = "http://localhost:8081/processes/anteproyecto/submit";
 
         try {
             JSONObject json = new JSONObject();
@@ -404,9 +404,9 @@ public class ReporteService {
         }
     }
 
-    public List<AnteproyectoResumen> obtenerAnteproyectosRevision() {
+    public List<AnteproyectoResumen> obtenerAnteproyectosRevision(UUID jefeDepartamentoId) {
         List<AnteproyectoResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/anteproyecto/revision";
+        String url = "http://localhost:8081/reportes/anteproyecto/revision" + jefeDepartamentoId;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -468,7 +468,7 @@ public class ReporteService {
 
     public List<DocenteResumen> obtenerDocentesPorAnteproyecto(UUID anteproyectoId) {
         List<DocenteResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/docentes/por-anteproyecto/" + anteproyectoId;
+        String url = "http://localhost:8081/reportes/docentes/por-anteproyecto/" + anteproyectoId;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()

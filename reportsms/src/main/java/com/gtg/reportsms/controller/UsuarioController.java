@@ -5,10 +5,12 @@ import com.gtg.reportsms.service.UsuarioFacade;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/reportes")
@@ -16,8 +18,8 @@ import java.util.List;
 public class UsuarioController {
     private final UsuarioFacade usuarioFacade;
 
-    @GetMapping("/docentes/sistemas")
-    public ResponseEntity<List<UsuarioReporteDTO>> obtenerDocentesSistemas() {
-        return ResponseEntity.ok(usuarioFacade.obtenerDocentesIngenieriaDeSistemasDTO());
+    @GetMapping("/docentes/por-anteproyecto/{id}")
+    public ResponseEntity<List<UsuarioReporteDTO>> obtenerDocentesPorAnteproyecto(@PathVariable("id") UUID anteproyectoId) {
+        return ResponseEntity.ok(usuarioFacade.obtenerDocentesPorAnteproyecto(anteproyectoId));
     }
 }

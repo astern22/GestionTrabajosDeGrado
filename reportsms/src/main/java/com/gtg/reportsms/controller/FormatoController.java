@@ -43,14 +43,13 @@ public class FormatoController {
         return ResponseEntity.ok(formatoFacade.obtenerFormatosAprobados());
     }
 
-    // Borrar
-    @GetMapping("/correcciones/usuario/{usuarioId}")
-    public ResponseEntity<List<FormatoReporteDTO>> obtenerFormatosEnCorreccionPorUsuario(@PathVariable UUID usuarioId) {
-        return ResponseEntity.ok(formatoFacade.obtenerFormatosEnCorreccionesPorUsuario(usuarioId));
+    @GetMapping("/formatos/aprobados/sinevaluadores")
+    public ResponseEntity<List<FormatoReporteDTO>> obtenerFormatAprobadosSinEvaluadores() {
+        return ResponseEntity.ok(formatoFacade.obtenerFormatosAprobadosSinEvaluadores());
     }
 
-    @GetMapping("/revision/usuario/{usuarioId}")
-    public ResponseEntity<List<FormatoReporteDTO>> obtenerFormatosEnRevisionPorUsuario(@PathVariable UUID usuarioId) {
-        return ResponseEntity.ok(formatoFacade.obtenerFormatosEnRevisionPorUsuario(usuarioId));
+    @GetMapping("/formatos/aprobados/sinanteproyecto")
+    public ResponseEntity<List<FormatoReporteDTO>> obtenerFormatAprobadosSinAnteproyecto() {
+        return ResponseEntity.ok(formatoFacade.obtenerFormatosAprobadosSinAnteproyecto());
     }
 }

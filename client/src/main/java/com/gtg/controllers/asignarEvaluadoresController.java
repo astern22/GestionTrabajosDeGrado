@@ -35,10 +35,14 @@ public class asignarEvaluadoresController {
     public void setAnteproyectoSeleccionado(AnteproyectoResumen anteproyecto) {
         this.anteproyectoSeleccionado = anteproyecto;
         lblTitulo.setText("Asignar evaluadores a: " + anteproyecto.getFormatoTitulo());
+
+        cargarDocentes();
     }
 
     private void cargarDocentes() {
-        List<DocenteResumen> docentes = reporteService.obtenerDocentesDeSistemas();
+        if (anteproyectoSeleccionado == null) return;
+
+        List<DocenteResumen> docentes = reporteService.obtenerDocentesPorAnteproyecto(anteproyectoSeleccionado.getId());
         eval1.setItems(FXCollections.observableArrayList(docentes));
         eval2.setItems(FXCollections.observableArrayList(docentes));
     }

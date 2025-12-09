@@ -318,9 +318,10 @@ public class ReporteService {
             return lista;
         }
     }
+
     public List<FormatoResumen> obtenerFormatosAprobados() {
         List<FormatoResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/formatos/aprobados";
+        String url = "http://localhost:8084/reportes/formatos/aprobados/sinanteproyecto";
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -368,6 +369,7 @@ public class ReporteService {
             return lista;
         }
     }
+
     /**
      * Envía un nuevo anteproyecto asociado a un formato aprobado.
      */
@@ -401,9 +403,10 @@ public class ReporteService {
             return false;
         }
     }
-    public List<AnteproyectoResumen> obtenerTodosLosAnteproyectos() {
+
+    public List<AnteproyectoResumen> obtenerAnteproyectosRevision() {
         List<AnteproyectoResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/anteproyecto/todos";
+        String url = "http://localhost:8084/reportes/anteproyecto/revision";
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -463,9 +466,9 @@ public class ReporteService {
         }
     }
 
-    public List<DocenteResumen> obtenerDocentesDeSistemas() {
+    public List<DocenteResumen> obtenerDocentesPorAnteproyecto(UUID anteproyectoId) {
         List<DocenteResumen> lista = new ArrayList<>();
-        String url = "http://localhost:8084/reportes/docentes/sistemas";
+        String url = "http://localhost:8084/reportes/docentes/por-anteproyecto/" + anteproyectoId;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -491,7 +494,7 @@ public class ReporteService {
                 lista.add(d);
             }
 
-            System.out.println("✅ " + lista.size() + " docentes de sistemas obtenidos.");
+            System.out.println("✅ " + lista.size() + " docentes obtenidos.");
             return lista;
         } catch (Exception e) {
             e.printStackTrace();
@@ -557,9 +560,4 @@ public class ReporteService {
             return false;
         }
     }
-
-
-
-
-
 }

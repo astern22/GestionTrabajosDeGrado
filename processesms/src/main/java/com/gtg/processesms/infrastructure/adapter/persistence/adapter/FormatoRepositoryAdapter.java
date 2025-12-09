@@ -53,6 +53,11 @@ public class FormatoRepositoryAdapter implements FormatoRepositoryPort {
     }
 
     @Override
+    public boolean existsFormatoAprobadoByEstudianteCorreo(String correo) {
+        return formatoRepo.existsFormatoEstadoByEstudianteCorreo(correo, DecisionCoordinador.Aprobado);
+    }
+
+    @Override
     public boolean existsFormatoCorreccionesByEstudianteCorreo(String correo) {
         return formatoRepo.existsFormatoEstadoByEstudianteCorreo(correo, DecisionCoordinador.Correcciones);
     }

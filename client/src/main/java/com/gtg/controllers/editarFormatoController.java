@@ -39,7 +39,7 @@ public class editarFormatoController {
         cbxModalidad.getItems().addAll("Trabajo de Investigación", "Práctica Profesional");
     }
 
-    /** 🔹 Recibe el formato desde la vista anterior y llena los campos */
+    /** Recibe el formato desde la vista anterior y llena los campos */
     public void setFormatoSeleccionado(FormatoResumen formato) {
         this.formatoSeleccionado = formato;
 
@@ -48,8 +48,18 @@ public class editarFormatoController {
         txtCoodirectorProyecto.setText(formato.getCoDirector());
         txtNombreEst1.setText(formato.getEstudiante1Nombre());
         txtCorreoEst1.setText(formato.getEstudiante1Correo());
-        txtNombreEst2.setText(formato.getEstudiante2Nombre());
-        txtCorreoEst2.setText(formato.getEstudiante2Correo());
+
+        if (formato.getEstudiante2Correo() == null || formato.getEstudiante2Correo().isBlank()) {
+            // No hay estudiante 2 → limpiar visibles y forzar null internamente
+            txtNombreEst2.setText("");
+            txtCorreoEst2.setText("");
+            formatoSeleccionado.setEstudiante2Correo(null);
+            formatoSeleccionado.setEstudiante2Nombre(null);
+        } else {
+            // Estudiante 2 sí existe
+            txtNombreEst2.setText(formato.getEstudiante2Nombre());
+            txtCorreoEst2.setText(formato.getEstudiante2Correo());
+        }
 
         if (formato.getModalidad() != null && !formato.getModalidad().isBlank()) {
             cbxModalidad.setValue(formato.getModalidad().replace("_", " "));
@@ -74,7 +84,7 @@ public class editarFormatoController {
         datePicker.setDisable(true);
     }
 
-    // ✅ Guardar corrección de formato
+    // Guardar corrección de formato
     @FXML
     void guardarFormatoA(ActionEvent event) {
         String nuevoTitulo = txtTituloProyecto.getText().trim();
@@ -124,7 +134,7 @@ public class editarFormatoController {
     }
 
 
-    /** 🔙 Volver al menú principal */
+    /** Volver al menú principal */
     private void volverAlMenu() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/gtg/main/loggedDocente.fxml"));
@@ -138,7 +148,7 @@ public class editarFormatoController {
         }
     }
 
-    // 🧭 Métodos de navegación
+    // Métodos de navegación
     @FXML
     void abrirObjetivoGeneral(ActionEvent event) {
         try {

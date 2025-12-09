@@ -208,7 +208,13 @@ public class ReporteService {
             json.put("docenteId", docenteId);
             json.put("enviadoPorId", enviadoPorId);
             json.put("estudianteCorreo1", formato.getEstudiante1Correo());
-            json.put("estudianteCorreo2", formato.getEstudiante2Correo());
+            // 🔥 Si no hay segundo estudiante, enviar null en vez de ""
+            if (formato.getEstudiante2Correo() == null || formato.getEstudiante2Correo().isBlank()) {
+                json.put("estudianteCorreo2", JSONObject.NULL);
+            } else {
+                json.put("estudianteCorreo2", formato.getEstudiante2Correo());
+            }
+
             json.put("titulo", formato.getTitulo());
             json.put("modalidad", formato.getModalidad());
             json.put("director", formato.getDirector());
@@ -227,16 +233,35 @@ public class ReporteService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            System.out.println("📤 POST " + url);
-            System.out.println(json);
+            // ============================================================
+            // 🔥 DEBUG COMPLETO DEL REQUEST & RESPONSE
+            // ============================================================
+            System.out.println("\n=============== DEBUG CORRECCIÓN FORMATO ===============");
+            System.out.println("🔗 URL: " + url);
+
+            System.out.println("\n➡️ JSON ENVIADO:");
+            System.out.println(json.toString(4));
+
+            System.out.println("\n📥 Código de respuesta: " + response.statusCode());
+
+            System.out.println("\n📬 HEADERS DEL RESPONSE:");
+            response.headers().map().forEach((key, value) ->
+                    System.out.println("   " + key + ": " + value)
+            );
+
+            System.out.println("\n🧾 CUERPO DEL RESPONSE:");
+            System.out.println(response.body());
+            System.out.println("=======================================================\n");
 
             return response.statusCode() == 200 || response.statusCode() == 201;
 
         } catch (Exception e) {
+            System.err.println("❌ ERROR ENVIANDO CORRECCIÓN");
             e.printStackTrace();
             return false;
         }
     }
+
 
     /**
      * Obtiene los formatos que están en corrección (docente puede editarlos)

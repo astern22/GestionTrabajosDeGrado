@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface AnteproyectoRepository extends JpaRepository<Anteproyecto, UUID> {
-    @Query("SELECT a FROM AnteProyecto a " +
+    @Query("SELECT a FROM Anteproyecto a " +
             "WHERE a.docente.id = :usuarioId " +
             "OR a.formato.estudiante1.id = :usuarioId " +
             "OR a.formato.estudiante2.id = :usuarioId")

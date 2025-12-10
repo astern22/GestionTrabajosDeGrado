@@ -2,7 +2,7 @@ package com.gtg.processesms.application.service;
 
 import com.gtg.processesms.application.dto.FormatoResponseDTO;
 import com.gtg.processesms.application.dto.FormatoSubmitDTO;
-import com.gtg.processesms.application.dto.NotificacionEventDTO;
+import com.gtg.processesms.application.dto.NotificacionDTO;
 import com.gtg.processesms.application.validator.formato.*;
 import com.gtg.processesms.domain.exception.NotFoundException;
 import com.gtg.processesms.domain.model.FormatoAggregate;
@@ -93,7 +93,7 @@ public class FormatoApplicationService {
                 .orElseThrow(() -> new NotFoundException("Docente no encontrado con ID: " + saved.getDocenteId()));
         List<String> coordinadoresEmail = usuarioRepository.findCorreosByRol(Rol.Coordinador);
 
-        NotificacionEventDTO evento = NotificacionEventDTO.builder()
+        NotificacionDTO evento = NotificacionDTO.builder()
                 .id(saved.getFormatoId())
                 .tipoEvento("FORMATO_SUBIDO")
                 .titulo(saved.getTitulo())

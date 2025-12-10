@@ -2,7 +2,7 @@ package com.gtg.processesms.application.service;
 
 import com.gtg.processesms.application.dto.EvaluacionResponseDTO;
 import com.gtg.processesms.application.dto.EvaluacionSubmitDTO;
-import com.gtg.processesms.application.dto.NotificacionEventDTO;
+import com.gtg.processesms.application.dto.NotificacionDTO;
 import com.gtg.processesms.application.validator.evaluacion.EstadoEvaluacionValidator;
 import com.gtg.processesms.application.validator.evaluacion.EvaluacionValidator;
 import com.gtg.processesms.application.validator.evaluacion.MaxAttemptsAfterEvaluationValidator;
@@ -27,8 +27,6 @@ public class EvaluacionApplicationService {
 
     @Transactional
     public EvaluacionResponseDTO evaluateFormato(EvaluacionSubmitDTO dto) {
-//        EvaluacionValidator validator = new MaxAttemptsAfterEvaluationValidator(formatoRepositoryPort, formatoVersionRepositoryPort)
-//                .linkWith(new EstadoEvaluacionValidator(formatoVersionRepositoryPort));
         EvaluacionValidator validator = new EstadoEvaluacionValidator(formatoVersionRepositoryPort)
                 .linkWith(new MaxAttemptsAfterEvaluationValidator(formatoRepositoryPort, formatoVersionRepositoryPort));
         validator.validate(dto);
@@ -70,7 +68,7 @@ public class EvaluacionApplicationService {
         String docenteEmail = usuarioRepositoryPort.findById(formatoAgg.getDocenteId())
                 .map(Usuario::getCorreo).orElse(null);
 
-        NotificacionEventDTO evento = NotificacionEventDTO.builder()
+        NotificacionDTO evento = NotificacionDTO.builder()
                 .id(formatoAgg.getFormatoId())
                 .tipoEvento("FORMATO_EVALUADO")
                 .titulo(version.getTitulo())

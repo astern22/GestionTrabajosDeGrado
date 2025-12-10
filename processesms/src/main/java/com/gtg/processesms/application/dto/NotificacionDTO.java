@@ -1,12 +1,18 @@
-package com.gtg.notificationms.request.dto;
+package com.gtg.processesms.application.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.UUID;
 
 @Data
-public class FormatoNotificacionDTO {
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class NotificacionDTO {
     private UUID id;
     private String tipoEvento;
     private String titulo;
@@ -14,4 +20,5 @@ public class FormatoNotificacionDTO {
     private String docenteEmail;
     private List<String> coordinadoresEmail;
     private String jefeDepartamentoEmail;
+    private List<String> evaluadoresEmail;
 }

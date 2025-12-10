@@ -8,7 +8,7 @@ public abstract class EvaluacionValidator {
 
     public EvaluacionValidator linkWith(EvaluacionValidator next) {
         this.next = next;
-        return next;
+        return this;
     }
 
     public abstract void validate(EvaluacionSubmitDTO dto) throws ValidationException;

@@ -32,7 +32,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleAll(Exception ex) {
+        ex.printStackTrace(); // <-- ESTO ES CLAVE
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("Error interno del servidor. Contacte al administrador.");
     }
+
 }

@@ -1,8 +1,8 @@
 package com.gtg.processesms.application.validator.formato;
 
 import com.gtg.processesms.application.dto.FormatoSubmitDTO;
+import com.gtg.processesms.domain.exception.ValidationException;
 import com.gtg.processesms.domain.model.enums.Modalidad;
-import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor

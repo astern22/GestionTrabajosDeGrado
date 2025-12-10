@@ -15,10 +15,8 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <option name="mapstruct.defaultComponentModel" value="spring" />
         <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
         <module name="api-gateway" />
         <module name="processesms" />
@@ -34,7 +32,7 @@
       <module name="api-gateway" options="-parameters" />
       <module name="notificationms" options="-parameters" />
       <module name="processesms" options="-parameters" />
-      <module name="reportsms" options="-parameters -Amapstruct.defaultComponentModel=spring" />
+      <module name="reportsms" options="-parameters" />
     </option>
   </component>
 </project>

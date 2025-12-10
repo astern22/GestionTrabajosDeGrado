@@ -14,6 +14,7 @@ public class MaxAttemptsAfterEvaluationValidator extends EvaluacionValidator {
 
     @Override
     public void validate(EvaluacionSubmitDTO dto) {
+        System.out.println("MaxAttemptsAfterEvaluationValidator.validate - entrada. dto.formatoId=" + (dto==null? "null": dto.getFormatoId()));
         if (dto == null || dto.getFormatoId() == null) {
             throw new ValidationException("FormatoId es obligatorio para la evaluación");
         }
@@ -25,6 +26,9 @@ public class MaxAttemptsAfterEvaluationValidator extends EvaluacionValidator {
         var formato = formatoOpt.get();
 
         int versions = formatoVersionRepository.countByFormatoId(formato.getFormatoId());
+
+        System.out.println("pene");
+        System.out.println(formato.getIntentos());
 
         if (formato.getIntentos() >= formato.getMaxIntentos()
                 && dto.getDecision() == DecisionCoordinador.Correcciones) {

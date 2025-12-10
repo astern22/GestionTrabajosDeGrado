@@ -4,17 +4,16 @@ import com.gtg.processesms.application.dto.*;
 import com.gtg.processesms.application.validator.anteproyecto.AnteproyectoExistenteValidator;
 import com.gtg.processesms.application.validator.anteproyecto.AnteproyectoValidator;
 import com.gtg.processesms.application.validator.anteproyecto.FormatoAceptadoValidator;
-import com.gtg.processesms.application.validator.asignacioneval.AnteproyectoDisponibleValidator;
-import com.gtg.processesms.application.validator.asignacioneval.AsignacionValidator;
-import com.gtg.processesms.application.validator.asignacioneval.EvaluadoresProgramaValidator;
-import com.gtg.processesms.application.validator.asignacioneval.JefeDepartamentoValidator;
+import com.gtg.processesms.application.validator.asignacioneval.*;
 import com.gtg.processesms.domain.exception.NotFoundException;
 import com.gtg.processesms.domain.exception.ValidationException;
 import com.gtg.processesms.domain.model.AnteproyectoAggregate;
+import com.gtg.processesms.domain.model.FormatoAggregate;
 import com.gtg.processesms.domain.port.out.AnteproyectoRepositoryPort;
 import com.gtg.processesms.domain.port.out.FormatoRepositoryPort;
 import com.gtg.processesms.domain.port.out.NotificacionPort;
 import com.gtg.processesms.domain.port.out.UsuarioRepositoryPort;
+import com.gtg.processesms.infrastructure.adapter.persistence.entity.Formato;
 import com.gtg.processesms.infrastructure.adapter.persistence.entity.Usuario;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -62,14 +61,14 @@ public class AnteproyectoApplicationService {
 
         AnteproyectoAggregate saved = anteproyectoRepository.save(agg);
 
-        NotificacionEventDTO evento = NotificacionEventDTO.builder()
-                .tipoEvento("ANTEPROYECTO_SUBIDO")
-                .titulo(formatoAgg.getTitulo())
-                .docenteEmail(docente.getCorreo())
-                .jefeDepartamentoEmail(jefe.getCorreo())
-                .build();
-
-        notificacionPort.enviarEvento(evento);
+        notificacionPort.enviarEvento(
+                NotificacionDTO.builder()
+                        .tipoEvento("ANTEPROYECTO_SUBIDO")
+                        .titulo(formatoAgg.getTitulo())
+                        .docenteEmail(docente.getCorreo())
+                        .jefeDepartamentoEmail(jefe.getCorreo())
+                        .build()
+        );
 
         return AnteproyectoResponseDTO.builder()
                 .id(saved.getId())
@@ -85,11 +84,11 @@ public class AnteproyectoApplicationService {
     @Transactional
     public AsignarEvaluadoresResponseDTO asignarEvaluadores(AsignarEvaluadoresSubmitDTO dto) {
         AsignacionValidator validator = new JefeDepartamentoValidator(usuarioRepository);
-
         validator
                 .linkWith(new AnteproyectoDisponibleValidator(anteproyectoRepository))
-                .linkWith(new EvaluadoresProgramaValidator(usuarioRepository));
-
+                .linkWith(new EvaluadoresProgramaValidator(usuarioRepository))
+                .linkWith(new EvaluadoresObligatoriosValidator())
+                .linkWith(new EvaluadoresRepetidosValidator());
         validator.validate(dto);
 
         var anteOpt = anteproyectoRepository.findById(dto.getAnteproyectoId());
@@ -104,6 +103,21 @@ public class AnteproyectoApplicationService {
         ante.asignarEvaluadores(evalIds);
 
         AnteproyectoAggregate saved = anteproyectoRepository.save(ante);
+
+        List<String> correosEval = evaluadores.stream()
+                .map(Usuario::getCorreo)
+                .toList();
+
+        FormatoAggregate formato = formatoRepository.findById(ante.getFormatoId())
+                .orElseThrow(() -> new NotFoundException("Formato no encontrado id=" + ante.getFormatoId()));
+
+        notificacionPort.enviarEvento(
+                NotificacionDTO.builder()
+                        .tipoEvento("EVALUADORES_ASIGNADOS")
+                        .titulo(formato.getTitulo())
+                        .evaluadoresEmail(correosEval)
+                        .build()
+        );
 
         return AsignarEvaluadoresResponseDTO.builder()
                 .anteproyectoId(saved.getId())

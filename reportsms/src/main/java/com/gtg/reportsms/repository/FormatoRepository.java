@@ -1,6 +1,8 @@
 package com.gtg.reportsms.repository;
 
 import com.gtg.reportsms.entity.Formato;
+import com.gtg.reportsms.entity.enums.DecisionCoordinador;
+import com.gtg.reportsms.entity.enums.EstadoAnteproyecto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -30,14 +32,18 @@ public interface FormatoRepository extends JpaRepository<Formato, UUID> {
             "WHERE f.estado = 'Aprobado' ")
     List<Formato> findFormatosAprobados();
 
-    // Borrar
-    @Query("SELECT f FROM Formato f " +
-            "WHERE f.estado = 'Correcciones' " +
-            "AND (f.estudiante1.id = :usuarioId OR f.estudiante2.id = :usuarioId OR f.docente.id = :usuarioId)")
-    List<Formato> findFormatosEnCorreccionesPorUsuario(@Param("usuarioId") UUID usuarioId);
+    @Query("""
+                SELECT f FROM Formato f
+                JOIN Anteproyecto a ON a.formato = f
+                WHERE f.estado = 'Aprobado'
+                AND a.estado = "En_Revision"
+            """)
+    List<Formato> findFormatosAprobadosConAnteproyectoEnRevision();
 
-    @Query("SELECT f FROM Formato f " +
-            "WHERE f.estado = 'En_Revision' " +
-            "AND (f.estudiante1.id = :usuarioId OR f.estudiante2.id = :usuarioId OR f.docente.id = :usuarioId)")
-    List<Formato> findFormatosEnRevisionPorUsuario(@Param("usuarioId") UUID usuarioId);
+    @Query("""
+                SELECT f FROM Formato f
+                LEFT JOIN Anteproyecto a ON a.formato = f
+                WHERE a IS NULL AND f.estado = 'Aprobado'
+            """)
+    List<Formato> findFormatosAprobadosSinAnteproyecto();
 }

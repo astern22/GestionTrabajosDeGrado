@@ -45,7 +45,7 @@ public class editarFormatoController {
 
         txtTituloProyecto.setText(formato.getTitulo());
         txtDirectorProyecto.setText(formato.getDirector());
-        txtCoodirectorProyecto.setText(formato.getCoDirector());
+        txtCoodirectorProyecto.setText(formato.getCoDirector()); ////////aqui
         txtNombreEst1.setText(formato.getEstudiante1Nombre());
         txtCorreoEst1.setText(formato.getEstudiante1Correo());
         txtNombreEst2.setText(formato.getEstudiante2Nombre());

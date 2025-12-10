@@ -42,6 +42,58 @@ public class listaDeEstadosCoordinadorController {
         colTitulo.setCellValueFactory(new PropertyValueFactory<>("titulo"));
         colDirector.setCellValueFactory(new PropertyValueFactory<>("director"));
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colEstado.setCellFactory(column -> new TableCell<FormatoResumen, String>() {
+            private final Label label = new Label();
+
+            @Override
+            protected void updateItem(String estado, boolean empty) {
+                super.updateItem(estado, empty);
+
+                if (empty || estado == null) {
+                    setGraphic(null);
+                    return;
+                }
+
+                label.setText(estado);
+
+                // 🎨 Estilo base de la pill
+                label.setStyle(
+                        "-fx-padding: 4 10;" +
+                                "-fx-background-radius: 15;" +
+                                "-fx-font-weight: bold;" +
+                                "-fx-text-fill: white;"
+                );
+
+                // 🎨 Colores por estado
+                switch (estado.toUpperCase()) {
+                    case "APROBADO":
+                        label.setStyle(label.getStyle()
+                                + "-fx-background-color: #4CAF50;");
+                        break;
+
+                    case "RECHAZADO":
+                        label.setStyle(label.getStyle()
+                                + "-fx-background-color: #E53935;");
+                        break;
+
+                    case "EN_REVISION":
+                    case "EN REVISIÓN":
+                    case "PENDIENTE":
+                        label.setStyle(label.getStyle()
+                                + "-fx-background-color: #FFC107; -fx-text-fill: black;");
+                        break;
+
+                    default:
+                        label.setStyle(label.getStyle()
+                                + "-fx-background-color: #9E9E9E;");
+                }
+
+                setGraphic(label);  // Mostrar la "pastilla"
+                setText(null);      // Ocultar texto por defecto
+            }
+        });
+
+
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
 
         // 🔹 Botón "Ver correcciones"
@@ -51,8 +103,7 @@ public class listaDeEstadosCoordinadorController {
             {
                 btn.setOnAction(event -> {
                     FormatoResumen formato = getTableView().getItems().get(getIndex());
-                    System.out.println("📋 Ver correcciones del formato ID: " + formato.getId());
-                    // TODO: aquí puedes abrir una nueva ventana o mostrar observaciones
+                    verDetallesCoordinador(formato);
                 });
             }
 
@@ -79,6 +130,31 @@ public class listaDeEstadosCoordinadorController {
             AlertUtil.mostrarAlerta("Error", "No se pudieron cargar los formatos:\n" + e.getMessage(), Alert.AlertType.ERROR);
         }
     }
+    void verDetallesCoordinador(FormatoResumen formato) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/gtg/main/VerDetallesCoordinador.fxml"));
+            Scene scene = new Scene(loader.load());
+
+            // Obtener el controlador de la nueva vista
+            VerDetallesCoordinadorController controller = loader.getController();
+
+            // Enviar el formato al controlador
+            controller.setFormato(formato);
+
+            Stage stage = (Stage) tbFormatos.getScene().getWindow();
+            stage.setScene(scene);
+            stage.centerOnScreen();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            AlertUtil.mostrarAlerta(
+                    "Error",
+                    "No se pudo abrir los detalles del coordinador.",
+                    Alert.AlertType.ERROR
+            );
+        }
+    }
+
 
     @FXML
     void EventSalir(ActionEvent event) {

@@ -231,9 +231,11 @@ public class profesorFormatoController {
         if (txtTituloProyecto.getText().trim().isEmpty()) faltantes.append("- Título\n");
         if (cbxModalidad.getValue() == null) faltantes.append("- Modalidad\n");
         if (txtDirectorProyecto.getText().trim().isEmpty()) faltantes.append("- Director\n");
-        if (txtCoodirectorProyecto.getText().trim().isEmpty()) faltantes.append("- Codirector\n");
         if (txtCorreoEst1.getText().trim().isEmpty()) faltantes.append("- Correo estudiante 1\n");
         if (datePicker.getValue() == null) faltantes.append("- Fecha presentación\n");
+        //Esto se va a comentar ya que coordinador no debe ser obligatorio
+        //if (txtCoodirectorProyecto.getText().trim().isEmpty()) faltantes.append("- Codirector\n");
+
 
         // 2️⃣ Obtener datos del singleton
         var data = com.gtg.utilities.FormatoDataManager.getInstance();
@@ -336,7 +338,7 @@ public class profesorFormatoController {
                     txtTituloProyecto.getText(),
                     modalidadFormateada,
                     txtDirectorProyecto.getText(),
-                    txtCoodirectorProyecto.getText(),
+                    txtCoodirectorProyecto.getText().trim().isEmpty() ? null : txtCoodirectorProyecto.getText().trim(),  // CODIRECTOR OPCIONAL
                     txtCorreoEst1.getText(),                      // estudianteCorreo1
                     txtCorreoEst2.getText().isEmpty() ? null : txtCorreoEst2.getText(), // estudianteCorreo2
                     fecha != null ? fecha.toString() : null,

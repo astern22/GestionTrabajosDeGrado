@@ -9,10 +9,10 @@ import lombok.ToString;
 @ToString
 public class FormatoDataManager {
 
-    //  Instancia Singleton
+    // Instancia Singleton
     private static FormatoDataManager instance;
 
-    //  Campos
+    // Campos
     private String objetivoGeneral = "";
     private String objetivosEspecificos = "";
 
@@ -22,10 +22,19 @@ public class FormatoDataManager {
     private String cartaPath = "";
     private String cartaNombre = "";
 
-    // Constructor privado (patrón Singleton)
+    // ===========================
+    // Constructores
+    // ===========================
+
+    // Constructor vacío (para el Singleton)
     private FormatoDataManager() {}
 
-    //  Obtener instancia única
+    // Constructor adicional para crear instancias con path
+    public FormatoDataManager(String formatoPath) {
+        this.formatoPath = formatoPath;
+    }
+
+    // Obtener instancia única (Singleton)
     public static FormatoDataManager getInstance() {
         if (instance == null) {
             instance = new FormatoDataManager();
@@ -33,7 +42,7 @@ public class FormatoDataManager {
         return instance;
     }
 
-    //  Resetear todos los valores
+    // Resetear valores
     public void limpiar() {
         objetivoGeneral = "";
         objetivosEspecificos = "";

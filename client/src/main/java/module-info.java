@@ -7,6 +7,7 @@ module org.example.client {
     requires java.desktop;
     requires javafx.graphics;
     requires javafx.base;
+    //requires org.example.client;
 
 
     // 🔹 Exportar y abrir paquetes
